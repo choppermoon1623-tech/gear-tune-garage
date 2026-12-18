@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ギア比チューン ガレージ</title>
+<meta name="description" content="歯車の組み合わせ（ギア比）をチューンして、坂道・荷物・時計などの目標を達成する、中学技術の歯車学習ゲーム。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* ---------- hm-app-ui トークン（紙テーマ・藍） ---------- */
+:root{
+  --bg:#f6f4ef; --soft:#faf8f4; --card:#ffffff; --line:#e3dfd6; --line2:#cfc8bb;
+  --ink:#1f2430; --sub:#565e6c; --dim:#857d70;
+  --accent:#2b52b0; --accent-ink:#ffffff; --accent-bg:#eaf0fb; --accent-dk:#1e3d87; --accent-text:#2b52b0;
+  --ok:#1c7a56; --ok-bg:#e9f4ee; --warn:#8a5a00; --warn-bg:#fdf3dc; --ng:#b3361f; --ng-bg:#fbebe6;
+  --r:14px; --r-sm:9px; --r-pill:999px; --r-check:4px;
+  --shadow:0 1px 2px rgba(30,34,44,.05),0 6px 20px rgba(30,34,44,.06);
+  --shadow-up:0 2px 4px rgba(30,34,44,.06),0 12px 32px rgba(30,34,44,.10);
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:40px;
+  --fs-xs:14px; --fs-sm:15px; --fs:16px; --fs-lg:18px; --fs-h2:22px; --fs-h1:30px; --fs-display:44px;
+  --lh:1.75; --lh-head:1.4; --lh-tight:1.2; --ls:.02em;
+  --tap:44px;
+  --f-body:"BIZ UDPGothic","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",system-ui,sans-serif;
+  --f-head:"Zen Kaku Gothic New","BIZ UDPGothic","Hiragino Kaku Gothic ProN","Yu Gothic UI",sans-serif;
+  --f-mono:ui-monospace,"BIZ UDGothic",Consolas,monospace;
+  --maxw:1240px; --ease:cubic-bezier(.2,.7,.2,1);
+  /* 歯車の色（授業スライドと同じ：駆動＝青・被動＝赤） */
+  --drive:#2b52b0; --drive-bg:#dbe5fb; --driven:#b3361f; --driven-bg:#fbdcd3; --idler:#6b6457; --idler-bg:#ebe7df;
+  --hazard:#f2c230;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:var(--fs);line-height:var(--lh);letter-spacing:var(--ls);
+  background-image:linear-gradient(rgba(43,82,176,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(43,82,176,.05) 1px,transparent 1px);
+  background-size:24px 24px}
+h1,h2,h3{font-family:var(--f-head);line-height:var(--lh-head);margin:0}
+h1{font-size:var(--fs-h1);font-weight:900}
+h2{font-size:var(--fs-h2);font-weight:700}
+h3{font-size:var(--fs-lg);font-weight:700}
+p{margin:0}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+button{font:inherit;color:inherit;letter-spacing:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.hide-sm{}
+@media (max-width:520px){.hide-sm{display:none}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* 上の帯 */
+.topbar{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line)}
+.topbar::before{content:"";display:block;height:6px;background:repeating-linear-gradient(-45deg,var(--hazard) 0 12px,var(--ink) 12px 24px)}
+.topbar-in{max-width:var(--maxw);margin:0 auto;display:flex;align-items:center;gap:var(--s2);padding:var(--s2) var(--s4);min-height:60px}
+.topbar .ttl{min-height:var(--tap);font-family:var(--f-head);font-weight:900;font-size:var(--fs-lg);display:flex;align-items:center;gap:var(--s2);min-width:0}
+.topbar .btn{flex:none}
+.topbar .ttl span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar .grow{flex:1}
+.badge{display:inline-flex;align-items:center;gap:var(--s1);font-size:var(--fs-xs);font-weight:700;padding:2px 10px;border-radius:var(--r-pill);background:var(--accent-bg);color:var(--accent-text);white-space:nowrap;line-height:var(--lh-tight);min-height:26px}
+
+/* ボタン */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);min-height:var(--tap);padding:0 var(--s4);border-radius:var(--r-sm);border:1px solid var(--line2);background:var(--card);font-weight:700;cursor:pointer;line-height:var(--lh-tight);text-decoration:none;color:var(--ink);transition:transform .08s,background .15s,border-color .15s}
+.btn:hover{border-color:var(--accent);background:var(--accent-bg)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{background:var(--accent-dk)}
+.btn.big{min-height:56px;font-size:var(--fs-lg);padding:0 var(--s5)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:var(--accent-bg)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn svg{width:20px;height:20px;flex:none}
+.why-disabled{font-size:var(--fs-xs);color:var(--sub);margin-top:var(--s1)}
+
+.wrap{max-width:var(--maxw);margin:0 auto;padding:var(--s4)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:var(--s4)}
+.card+.card{margin-top:var(--s4)}
+.card h2{font-size:var(--fs-lg);margin-bottom:var(--s2)}
+.sub{color:var(--sub)}
+.small{font-size:var(--fs-xs)}
+.row{display:flex;gap:var(--s2);flex-wrap:wrap;align-items:center}
+
+/* 切りかえ（seg） */
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:var(--r-sm);overflow:hidden;background:var(--card);flex-wrap:wrap}
+.seg button{min-height:var(--tap);padding:0 var(--s3);border:0;background:transparent;cursor:pointer;font-weight:700;color:var(--sub)}
+.seg button+button{border-left:1px solid var(--line2)}
+.seg button[aria-pressed="true"]{background:var(--accent-bg);color:var(--accent-text);box-shadow:inset 0 0 0 2px var(--accent)}
+
+/* お知らせ */
+.note{border-radius:var(--r-sm);padding:var(--s3) var(--s4);border:1px solid var(--line);background:var(--soft)}
+.note.ok{background:var(--ok-bg);border-color:#bfe0cf;color:#124d37}
+.note.ng{background:var(--ng-bg);border-color:#f0c5b8;color:#7d2412}
+.note.warn{background:var(--warn-bg);border-color:#efd9a3;color:#5e3d00}
+
+/* ---------- 表紙 ---------- */
+.hero{min-height:calc(100vh - 66px);display:grid;place-items:center;padding:var(--s5) var(--s4)}
+.hero-card{max-width:680px;width:100%;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow-up);padding:var(--s6) var(--s5)}
+.hero-art{width:220px;height:130px;margin:0 auto var(--s3)}
+.hero h1{font-size:var(--fs-display);line-height:1.15;letter-spacing:.01em}
+.hero h1 .ln{display:inline-block;white-space:nowrap}
+@media (max-width:520px){.hero h1{font-size:38px}.hero h1 small{letter-spacing:.06em;font-size:var(--fs)}.hero-card{padding:var(--s5) var(--s4)}}
+.hero h1 small{display:block;font-size:var(--fs-lg);font-weight:700;color:var(--accent-text);letter-spacing:.2em;margin-bottom:var(--s2)}
+.hero p.lead{color:var(--sub);margin:var(--s4) auto var(--s5);max-width:30em}
+.hero .row{justify-content:center}
+.hero .cont{margin-top:var(--s3);font-size:var(--fs-sm);color:var(--sub)}
+@media (prefers-reduced-motion:no-preference){
+  .rise{animation:rise .5s var(--ease) both}
+  .rise.d2{animation-delay:.12s}.rise.d3{animation-delay:.24s}
+  @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+}
+
+/* ---------- ステージ一覧 ---------- */
+.chap{margin-top:var(--s5)}
+.chap h2{display:flex;align-items:baseline;gap:var(--s3);flex-wrap:wrap}
+.chap h2 .sub{font-size:var(--fs-sm);font-weight:500;font-family:var(--f-body)}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:var(--s3);margin-top:var(--s3)}
+.mcard{display:flex;flex-direction:column;gap:var(--s1);text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:var(--s4);cursor:pointer;box-shadow:var(--shadow);min-height:120px;transition:border-color .15s,transform .08s}
+.mcard:hover{border-color:var(--accent)}
+.mcard:active{transform:translateY(1px)}
+.mcard .no{font-size:var(--fs-xs);font-weight:700;color:var(--accent-text)}
+.mcard .t{font-family:var(--f-head);font-weight:700;font-size:var(--fs-lg);line-height:var(--lh-head)}
+.mcard .d{font-size:var(--fs-sm);color:var(--sub);line-height:1.6}
+.mcard .foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:var(--s2)}
+.mcard.next{border:2px solid var(--accent)}
+.stars{display:inline-flex;gap:2px;color:var(--line2)}
+.stars svg{width:20px;height:20px}
+.stars .on{color:#e0a400}
+
+/* ---------- プレイ画面 ---------- */
+.play{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:var(--s4);align-items:start}
+.play-left,.play-right{display:flex;flex-direction:column;gap:var(--s4);min-width:0}
+@media (max-width:900px){
+  .play{display:flex;flex-direction:column;align-items:stretch}
+  .play-left,.play-right{display:contents}
+  #goalCard{order:1}#labCard{order:2}.stage-wrap{order:3}#resultBox{order:4}#builder{order:5}#calc{order:6}.runbar{order:7}#graphCard{order:8}
+}
+.goal-card .story{font-size:var(--fs-lg);font-weight:700;font-family:var(--f-head);line-height:var(--lh-head)}
+.goal-list{display:grid;grid-template-columns:auto 1fr;gap:var(--s1) var(--s3);margin-top:var(--s3);font-size:var(--fs-sm)}
+.goal-list dt{color:var(--sub)}
+.goal-list dd{margin:0;font-weight:700}
+.stage-wrap{position:relative;background:var(--soft);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.stage-wrap canvas{display:block;width:100%;height:auto}
+.meters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border-top:1px solid var(--line)}
+.meter{background:var(--card);padding:var(--s2) var(--s3);min-width:0}
+.meter .k{font-size:var(--fs-xs);color:var(--sub);line-height:var(--lh-tight)}
+.meter .v{font-family:var(--f-head);font-weight:900;font-size:var(--fs-h2);line-height:var(--lh-tight);white-space:nowrap}
+.meter .v small{font-size:var(--fs-xs);font-weight:700;color:var(--sub);margin-left:2px}
+.meter.main .v{font-size:var(--fs-h1);color:var(--accent-text)}
+@media (max-width:520px){.meters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.speed-seg{position:absolute;right:var(--s2);top:var(--s2)}
+.ratio-chip{position:absolute;left:var(--s2);top:var(--s2);background:rgba(255,255,255,.94);border:1px solid var(--line2);border-radius:var(--r-pill);padding:var(--s1) var(--s3);font-size:var(--fs-xs);font-weight:700;line-height:var(--lh-tight);max-width:calc(100% - 200px)}
+.ratio-chip:empty{display:none}
+.ratio-chip b{color:var(--accent-text);font-size:var(--fs)}
+.speed-seg .seg{background:rgba(255,255,255,.92)}
+
+/* 結果 */
+.result{border-radius:var(--r);padding:var(--s4);border:2px solid var(--line)}
+.result.ok{background:var(--ok-bg);border-color:var(--ok)}
+.result.ng{background:var(--ng-bg);border-color:var(--ng)}
+.result .head{display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap}
+.result .big{font-family:var(--f-head);font-weight:900;font-size:var(--fs-h1);line-height:var(--lh-tight)}
+.result.ok .big{color:var(--ok)} .result.ng .big{color:var(--ng)}
+.result .why{margin-top:var(--s2)}
+.result .learn{margin-top:var(--s3);background:var(--card);border-radius:var(--r-sm);padding:var(--s3);border:1px dashed var(--ok)}
+.result .learn b{color:var(--ok)}
+.result .row{margin-top:var(--s3)}
+.result .stars svg{width:30px;height:30px}
+
+/* グラフ */
+.graph-card canvas{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card)}
+.graph-card .row{justify-content:space-between}
+.legend{display:flex;gap:var(--s3);flex-wrap:wrap;font-size:var(--fs-xs);color:var(--sub);margin-top:var(--s2)}
+.legend i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:4px}
+
+/* ギアボックス */
+.gbox-svg{display:block;width:100%;height:220px;background:var(--soft);border:1px solid var(--line);border-radius:var(--r-sm)}
+.gbox-legend{display:flex;gap:var(--s3);flex-wrap:wrap;font-size:var(--fs-xs);color:var(--sub);margin:var(--s2) 0 var(--s3)}
+.gbox-legend .sw{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:4px;border:2px solid}
+.tabs{display:flex;gap:var(--s2);margin-bottom:var(--s3)}
+.stage-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr) auto;gap:var(--s2);align-items:center;padding:var(--s2) 0;border-top:1px solid var(--line)}
+.stage-row:first-of-type{border-top:0}
+.stage-no{font-weight:700;font-size:var(--fs-sm);color:var(--sub);white-space:nowrap}
+.slot{display:flex;align-items:center;gap:var(--s2);min-height:52px;padding:var(--s1) var(--s2);border-radius:var(--r-sm);border:2px solid var(--line2);background:var(--card);cursor:pointer;text-align:left;min-width:0}
+.slot:hover{background:var(--soft)}
+.slot .lbl{display:block;font-size:var(--fs-xs);line-height:var(--lh-tight);color:var(--sub)}
+.slot .z{display:block;font-family:var(--f-head);font-weight:900;font-size:var(--fs-lg);line-height:var(--lh-tight)}
+.slot.drive{border-color:var(--drive)} .slot.drive .lbl{color:var(--drive)}
+.slot.driven{border-color:var(--driven)} .slot.driven .lbl{color:var(--driven)}
+.slot.empty{border-style:dashed;background:var(--soft)}
+.slot svg{width:34px;height:34px;flex:none}
+.arrow-mid{display:flex;flex-direction:column;align-items:center;gap:2px}
+.arrow-mid svg{width:20px;height:20px;color:var(--sub)}
+.idler-btn{min-height:var(--tap);font-size:var(--fs-xs);padding:0 var(--s2);border-radius:var(--r-sm);border:1px dashed var(--line2);background:var(--card);cursor:pointer;font-weight:700;color:var(--sub);white-space:nowrap}
+.idler-btn[aria-pressed="true"]{border-style:solid;border-color:var(--idler);background:var(--idler-bg);color:var(--ink)}
+.stage-tail{display:flex;align-items:center;gap:var(--s1)}
+.stage-ratio{font-size:var(--fs-sm);font-weight:700;white-space:nowrap;min-width:3.5em;text-align:right}
+.icon-btn{width:var(--tap);height:var(--tap);display:inline-grid;place-items:center;border-radius:var(--r-sm);border:1px solid transparent;background:transparent;cursor:pointer;color:var(--sub)}
+.icon-btn:hover{background:var(--ng-bg);color:var(--ng)}
+.icon-btn svg{width:20px;height:20px}
+@media (max-width:520px){
+  .stage-row{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-areas:"no no tail" "a m b"}
+  .stage-row .stage-no{grid-area:no}.stage-row .slot.drive{grid-area:a}.stage-row .arrow-mid{grid-area:m}.stage-row .slot.driven{grid-area:b}.stage-row .stage-tail{grid-area:tail}
+}
+.builder-foot{display:flex;gap:var(--s2);flex-wrap:wrap;margin-top:var(--s3)}
+.shift-ctl{margin-top:var(--s3);padding-top:var(--s3);border-top:1px solid var(--line)}
+.shift-ctl input[type=range]{width:100%;height:var(--tap);accent-color:var(--accent)}
+
+/* 計算ノート */
+.calc{font-size:var(--fs-sm)}
+.calc .eq{font-family:var(--f-head);font-size:var(--fs-lg);font-weight:700;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+.calc .eq .r{color:var(--accent-text);font-size:var(--fs-h2)}
+.calc .line{margin-top:var(--s2)}
+.bar{position:relative;height:26px;background:var(--soft);border:1px solid var(--line2);border-radius:var(--r-pill);overflow:visible;margin-top:var(--s1)}
+.bar>i{position:absolute;left:0;top:0;bottom:0;border-radius:var(--r-pill);transition:width .25s var(--ease)}
+.bar.force>i{background:var(--driven)}
+.bar.speed>i{background:var(--drive)}
+.bar .mark{position:absolute;top:-6px;bottom:-6px;width:3px;background:var(--ink);border-radius:2px}
+.bar-k{display:flex;justify-content:space-between;gap:var(--s2);margin-top:var(--s3);font-weight:700;flex-wrap:wrap}
+.bar-k .v{white-space:nowrap}
+.mark-lbl{font-size:var(--fs-xs);color:var(--sub);margin-top:var(--s1)}
+
+/* 実行バー */
+.runbar{display:flex;flex-direction:column;gap:var(--s1)}
+.runbar .btn{width:100%}
+@media (max-width:900px){
+  .runbar{position:sticky;bottom:0;z-index:15;background:var(--card);border-top:1px solid var(--line);margin:0 calc(-1 * var(--s4));padding:var(--s3) var(--s4);box-shadow:0 -6px 16px rgba(30,34,44,.08)}
+}
+
+/* 部品えらび */
+dialog{border:0;border-radius:var(--r);padding:0;max-width:min(560px,94vw);width:100%;box-shadow:var(--shadow-up);color:var(--ink);background:var(--card)}
+dialog::backdrop{background:rgba(31,36,48,.45)}
+.dlg-head{display:flex;justify-content:space-between;align-items:center;padding:var(--s4) var(--s4) var(--s2)}
+.dlg-body{padding:0 var(--s4) var(--s4)}
+.pick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:var(--s2)}
+.pick{display:flex;flex-direction:column;align-items:center;gap:2px;padding:var(--s2);min-height:var(--tap);border:2px solid var(--line);border-radius:var(--r-sm);background:var(--card);cursor:pointer}
+.pick:hover{border-color:var(--accent)}
+.pick[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-bg)}
+.pick[disabled]{opacity:.4;cursor:not-allowed}
+.pick svg{width:48px;height:48px}
+.pick .z{font-weight:900;font-family:var(--f-head);line-height:var(--lh-tight)}
+.pick .c{font-size:var(--fs-xs);color:var(--sub);line-height:var(--lh-tight)}
+
+/* 手帳 */
+.notes{display:grid;gap:var(--s3);margin-top:var(--s4)}
+.nitem{display:grid;grid-template-columns:auto 1fr;gap:var(--s3);align-items:start;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:var(--s4)}
+.nitem .ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--ok-bg);color:var(--ok);font-weight:900}
+.nitem.locked{background:var(--soft)}
+.nitem.locked .ic{background:var(--line);color:var(--sub)}
+.nitem h3{font-size:var(--fs)}
+.nitem .from{font-size:var(--fs-xs);color:var(--sub)}
+.formula{margin-top:var(--s4)}
+.formula table{border-collapse:collapse;width:100%;font-size:var(--fs-sm)}
+.formula td,.formula th{border-bottom:1px solid var(--line);padding:var(--s2);text-align:left;vertical-align:top}
+.formula th{color:var(--sub);font-weight:700;white-space:nowrap}
+
+/* ラボ */
+.lab-ctl{display:grid;gap:var(--s3)}
+.lab-ctl .k{font-size:var(--fs-sm);font-weight:700;color:var(--sub);margin-bottom:var(--s1)}
+
+/* 知らせ */
+.toast{position:fixed;left:50%;bottom:var(--s5);transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;background:var(--ink);color:#fff;border-radius:var(--r-pill);padding:var(--s2) var(--s4);display:flex;align-items:center;gap:var(--s3);z-index:50;transition:.2s var(--ease);max-width:92vw}
+.toast.show{opacity:1;transform:translateX(-50%);pointer-events:auto}
+.toast button{background:transparent;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:var(--r-pill);min-height:36px;padding:0 var(--s3);cursor:pointer;font-weight:700}
+@media (max-width:900px){.toast{bottom:96px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-in" id="topbar"></div></header>
+<main id="app"></main>
+<dialog id="picker" aria-labelledby="pickerTitle"><div class="dlg-head"><h2 id="pickerTitle">歯車をえらぶ</h2><button class="icon-btn" id="pickerClose" aria-label="閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="dlg-body" id="pickerBody"></div></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="toastUndo" hidden>元に戻す</button></div>
+
+<script>
+/*ENGINE-START*/
+// 歯車と車の計算（画面と自動点検で共用）
+const ENG = (() => {
+  const G = 9.8, DT = 0.002;
+  const ratioOf = st => st.reduce((r, s) => r * s.b / s.a, 1);
+  const complete = st => st.length > 0 && st.every(s => s.a && s.b);
+  const flips = st => st.reduce((n, s) => n + (s.idler ? 2 : 1), 0);
+  const sameDir = st => flips(st) % 2 === 0; // かみ合いの回数が偶数ならモーターと同じ向き
+  function used(trains) {
+    const c = {};
+    const add = k => { c[k] = (c[k] || 0) + 1; };
+    for (const st of trains) for (const s of st) { if (s.a) add(s.a); if (s.b) add(s.b); if (s.idler) add('idler'); }
+    return c;
+  }
+  const gearCount = st => st.reduce((n, s) => n + (s.a ? 1 : 0) + (s.b ? 1 : 0) + (s.idler ? 1 : 0), 0);
+  function course(segs) {
+    const out = []; let d = 0, x = 0, y = 0;
+    for (const s of segs) {
+      const th = s.deg * Math.PI / 180;
+      out.push({ d, len: s.len, deg: s.deg, th, x, y });
+      d += s.len; x += s.len * Math.cos(th); y += s.len * Math.sin(th);
+    }
+    return { segs: out, L: d, end: { x, y } };
+  }
+  function at(c, d) {
+    let s = c.segs[c.segs.length - 1];
+    for (const t of c.segs) if (d < t.d + t.len) { s = t; break; }
+    const u = Math.min(Math.max(d - s.d, 0), s.len);
+    return { x: s.x + u * Math.cos(s.th), y: s.y + u * Math.sin(s.th), th: s.th };
+  }
+  // 坂をのぼる（荷物を持ち上げる）のに要る、車輪（ドラム）のトルク N·cm
+  function needTorque(ms) {
+    const v = ms.veh;
+    return Math.max(...ms.segs.map(s => {
+      const th = s.deg * Math.PI / 180;
+      return (v.mass * G * Math.sin(th) + v.crr * v.mass * G * Math.cos(th)) * v.r * 100;
+    }));
+  }
+  // モーターのトルク（N·cm）：止まっているとき最大 ts、回転が速いほど小さくなり、n0 で 0
+  const motorT = (mo, n) => Math.max(-mo.ts, mo.ts * (1 - n / mo.n0));
+  // 走らせる。Rs：[速度伝達比] または [1速, 2速]、shiftAt：切りかえる場所(m)
+  function run(ms, Rs, shiftAt, wantTrace) {
+    const c = course(ms.segs), mo = ms.motor, veh = ms.veh;
+    const m = veh.mass, r = veh.r, rcm = r * 100, maxT = ms.maxT || 45;
+    let x = 0, v = 0, t = 0, st = 0, k = 0, maxNeed = 0;
+    const trace = wantTrace ? [[0, 0, 0, 0, mo.ts * Rs[0], 0]] : null;
+    while (t < maxT) {
+      const gi = (Rs.length > 1 && x >= shiftAt) ? 1 : 0, R = Rs[gi];
+      const p = at(c, x), th = p.th;
+      const n = v / (2 * Math.PI * r) * 60 * R; // モーターの回転速度（回転/分）
+      const Tm = motorT(mo, n), Fd = Tm * R / rcm;
+      const Fg = m * G * Math.sin(th), Frr = veh.crr * m * G * Math.cos(th), Fa = veh.cd * v;
+      if (v <= 1e-9 && Fd - Fg - Frr <= 0) { v = 0; st += DT; maxNeed = Math.max(maxNeed, (Fg + Frr) * rcm); }
+      else { st = 0; v = Math.max(0, v + (Fd - Fg - Frr - Fa) / m * DT); }
+      x += v * DT; t += DT;
+      if (trace && ++k % 10 === 0) trace.push([t, Math.min(x, c.L), v, n, Tm * R, gi]);
+      if (x >= c.L) { if (trace) trace.push([t, c.L, v, n, Tm * R, gi]); return { ok: true, time: t, x: c.L, L: c.L, trace }; }
+      if (st > 1.2) return { ok: false, stall: true, x, time: t, L: c.L, trace, need: maxNeed };
+    }
+    return { ok: false, timeout: true, x, time: t, L: c.L, trace };
+  }
+  // ギア比を少しずつ変えて、タイムの変わり方を調べる
+  function sweep(ms, lo = 1, hi = 40, steps = 90) {
+    const pts = []; let best = null;
+    for (let i = 0; i <= steps; i++) {
+      const R = lo * Math.pow(hi / lo, i / steps), res = run(ms, [R]);
+      const t = res.ok ? res.time : null;
+      pts.push([R, t]);
+      if (t != null && (!best || t < best[1])) best = [R, t];
+    }
+    return { pts, best };
+  }
+  // 一定の坂（deg）で、モーターの力と抵抗がつり合う速さ（＝その場所の最高速度）m/秒
+  function topSpeed(ms, R, deg = 0) {
+    const mo = ms.motor, v = ms.veh, th = deg * Math.PI / 180, rcm = v.r * 100;
+    const F0 = mo.ts * R / rcm, load = v.mass * G * Math.sin(th) + v.crr * v.mass * G * Math.cos(th);
+    const k = F0 * 60 * R / (2 * Math.PI * v.r * mo.n0) + v.cd;
+    return Math.max(0, (F0 - load) / k);
+  }
+  return { G, topSpeed, ratioOf, complete, flips, sameDir, used, gearCount, course, at, needTorque, motorT, run, sweep };
+})();
+/*ENGINE-END*/
+
+/*MISSIONS-START*/
+const TEETH = [8, 10, 12, 15, 16, 20, 24, 30, 36, 40, 45, 48, 60];
+const IDLER_Z = 16;
+const MOTOR = {
+  std: { kind: 'dc', n0: 3000, ts: 5, name: 'ふつうのモーター' },
+  weak: { kind: 'dc', n0: 2100, ts: 3.5, name: '電池がへったモーター' }
+};
+const CAR = { mass: 1.5, r: 0.04, crr: 0.03, cd: 0.6 };
+const COURSE = {
+  hill: { name: '坂道コース', segs: [{ len: 2, deg: 0 }, { len: 4, deg: 20 }, { len: 2, deg: 0 }] },
+  dash: { name: '直線コース', segs: [{ len: 10, deg: 0 }] },
+  mix: { name: '山あり谷ありコース', segs: [{ len: 2, deg: 0 }, { len: 3, deg: 15 }, { len: 2, deg: -10 }, { len: 4, deg: 0 }, { len: 2, deg: 25 }, { len: 2, deg: 0 }] },
+  shift: { name: '急坂＋ロングストレート', segs: [{ len: 3, deg: 25 }, { len: 12, deg: 0 }] }
+};
+const ALL2 = Object.fromEntries(TEETH.map(z => [z, 2]));
+const CHAPTERS = [
+  { n: 1, t: '速さと向きを変える', d: '速度伝達比（ギア比）の計算と、回る向き' },
+  { n: 2, t: '速さと力は引きかえ', d: 'モーターの力で、坂や荷物に挑戦する' },
+  { n: 3, t: 'チューンナップ', d: 'コース全体で、いちばん速い組み合わせをさがす' }
+];
+const MISSIONS = [
+  { id: 'm1', ch: 1, type: 'fixed', dev: 'fan', title: '扇風機を速く回そう',
+    story: 'モーターは1分に600回転。扇風機を1分に1200回転で回したい。',
+    motorRpm: 600, goal: { rpm: 1200 }, inv: { 10: 1, 20: 1, 30: 1, 40: 1 }, maxStages: 1, best: 2,
+    hints: ['被動（回される側）の歯車が小さいほど、速く回る。', '1200 ÷ 600 ＝ 2倍の速さ。被動の歯数を、駆動の歯数の半分にしよう。'],
+    learn: 'zousoku' },
+  { id: 'm2', ch: 1, type: 'fixed', dev: 'merry', title: 'ゆっくり回るメリーゴーランド',
+    story: 'モーターは1分に600回転。メリーゴーランドを1分に50回転まで、ゆっくりにしたい。',
+    motorRpm: 600, goal: { rpm: 50 }, inv: { 10: 2, 20: 1, 30: 1, 40: 1, 60: 1 }, maxStages: 2, best: 4,
+    hints: ['600 ÷ 50 ＝ 12。速度伝達比を12にしたい。でも1段では、いちばん大きくて 60÷10＝6 まで。', '2段にすると、比はかけ算になる。12 ＝ 6×2 や 3×4 に分けてみよう。'],
+    learn: 'kakezan' },
+  { id: 'm3', ch: 1, type: 'fixed', dev: 'conveyor', title: 'ベルトコンベアの向き',
+    story: 'コンベアの軸を、モーターと同じ右回りで、1分に200回転させたい。荷物を右へ運ぶためだ。',
+    motorRpm: 600, goal: { rpm: 200, dir: 'same' }, inv: { 10: 1, 15: 1, 20: 1, 30: 1, 45: 1, idler: 1 }, maxStages: 2, idler: true, best: 3,
+    hints: ['かみ合うたびに、回る向きが反対になる。1段だけだと、モーターと反対向きになってしまう。', '「中間歯車」を間に入れると、速さはそのままで、向きだけが変わる。'],
+    learn: 'muki' },
+  { id: 'm4', ch: 1, type: 'fixed', dev: 'clock', title: '時計の針をつくろう',
+    story: '分針が1回転（1時間）する間に、時針は1/12回転。分針の軸から時針の軸まで、歯車でつなごう。どちらも右回り。',
+    motorRpm: 1, unit: 'clock', goal: { ratio: 12, dir: 'same' }, inv: { 8: 1, 10: 1, 12: 1, 15: 1, 30: 1, 36: 1, 40: 1, 45: 1 }, maxStages: 2, best: 4,
+    hints: ['速度伝達比を12にする。1段では大きすぎる歯車が要るので、2段に分ける。', '12 ＝ 3×4。歯数が3倍になる組と、4倍になる組を探そう。2段なら向きも同じになる。'],
+    learn: 'tokei' },
+  { id: 'm5', chal: 4, ch: 2, type: 'run', dev: 'crane', title: 'クレーンで持ち上げよう',
+    story: '2kgの荷物を1m持ち上げる。10秒以内に上まで届けよう。',
+    motor: MOTOR.std, veh: { mass: 2, r: 0.02, crr: 0, cd: 0.5 }, segs: [{ len: 1, deg: 90 }], inv: ALL2, maxStages: 3,
+    limit: 10, t2: 5.7, t3: 5.25, optR: 16,
+    hints: ['荷物を持ち上げるのに要る力（トルク）は 2kgの重さ19.6N × ドラムの半径2cm ＝ 39.2 N·cm。', 'モーターの最大トルクは5 N·cm。5×速度伝達比 が 39.2 より大きくないと、持ち上がらない。8倍以上にしよう。'],
+    learn: 'chikara' },
+  { id: 'm6', chal: 2, ch: 2, type: 'run', dev: 'car', title: '坂道をのぼれ',
+    story: '20°の坂がある8mのコース。14秒以内にゴールしよう。',
+    motor: MOTOR.std, veh: CAR, segs: COURSE.hill.segs, inv: ALL2, maxStages: 3,
+    limit: 14, t2: 10.2, t3: 9.45, optR: 8,
+    hints: ['坂の途中で止まるのは、力（トルク）が足りないから。速度伝達比を大きくしよう。', '大きくしすぎると、力はあまるが遅くなる。止まらないギリギリより、少し大きいくらいが速い。'],
+    learn: 'saka' },
+  { id: 'm7', chal: 4, ch: 2, type: 'run', dev: 'car', title: '荷物を積んだら？',
+    story: '同じ坂道コースを、1kgの荷物を積んで走る（車と合わせて2.5kg）。20秒以内にゴールしよう。',
+    motor: MOTOR.std, veh: { ...CAR, mass: 2.5 }, segs: COURSE.hill.segs, inv: ALL2, maxStages: 3,
+    limit: 20, t2: 15.9, t3: 14.7, optR: 12.7, cargo: 1,
+    hints: ['さっきのステージで速かった比のままだと、重くなった分だけ坂がきつい。', '重いほど要る力が大きい。比をさっきより大きくしてみよう。'],
+    learn: 'omoi' },
+  { id: 'm8', ch: 2, type: 'run', dev: 'car', title: '直線ダッシュ',
+    story: '坂のない10mの直線。7秒以内にゴールしよう。',
+    motor: MOTOR.std, veh: CAR, segs: COURSE.dash.segs, inv: ALL2, maxStages: 3,
+    limit: 7, t2: 6.1, t3: 5.65, optR: 3.4,
+    hints: ['坂がないので、大きな力はいらない。坂道コースの比のままだと、最高速度が低い。', '比を小さくすると最高速度が上がる。ただし小さすぎると、走り出しの加速がにぶくなる。'],
+    learn: 'heichi' },
+  { id: 'm9', chal: 4, ch: 3, type: 'run', dev: 'car', title: '山あり谷ありコース',
+    story: 'のぼり・くだり・平地・急な坂がまざった15mのコース。20秒以内にゴールしよう。',
+    motor: MOTOR.std, veh: CAR, segs: COURSE.mix.segs, inv: { 8: 1, 10: 1, 12: 1, 15: 1, 20: 1, 24: 1, 30: 1, 40: 1, 45: 1 }, maxStages: 3,
+    limit: 20, t2: 16.2, t3: 15, optR: 7.4,
+    hints: ['いちばん急な25°の坂で止まらないことが先。次に、その中でいちばん小さい比をさがそう。', '部品箱の歯車が少ない。2段をくみあわせて、比を7〜8くらいにできないか考えよう。'],
+    learn: 'course' },
+  { id: 'm10', ch: 3, type: 'run', dev: 'car', title: '電池がへった！',
+    story: '電池の電圧が7割になり、モーターの力も回転の速さも7割になった（最大トルク3.5 N·cm）。坂道コースを24秒以内に走りきろう。',
+    motor: MOTOR.weak, veh: CAR, segs: COURSE.hill.segs, inv: ALL2, maxStages: 3,
+    limit: 24, t2: 19.8, t3: 18.25, optR: 10.9, weak: true,
+    hints: ['新品のときの比（8くらい）のままだと、坂で止まりそうなほど遅くなる。7より小さいと本当に止まる。', 'モーターの力が弱くなった分は、速度伝達比を大きくしておぎなう。新品のときより一回り大きい比をためそう。'],
+    learn: 'denchi' },
+  { id: 'm11', chal: 2, ch: 3, type: 'run', dev: 'car', title: 'ライバルに勝て',
+    story: '山あり谷ありコースで、ライバルの「スピード号」（速度伝達比6）と勝負。ライバルより速くゴールしよう。',
+    motor: MOTOR.std, veh: CAR, segs: COURSE.mix.segs, inv: ALL2, maxStages: 3,
+    rival: { R: 6, name: 'スピード号' }, t2: 15.9, t3: 15, optR: 7.4,
+    hints: ['ライバルは平地では速いが、急な坂では力が足りずに遅くなる。', 'ライバルより少し大きい比にして、坂で差をつけよう。'],
+    learn: 'rival' },
+  { id: 'm12', ch: 3, type: 'run', dev: 'car', title: '変速機で最速へ',
+    story: '25°の急坂のあとに長い直線。変速機で、1速と2速を切りかえて走る。13秒以内にゴールしよう。',
+    motor: MOTOR.std, veh: CAR, segs: COURSE.shift.segs, inv: null, maxStages: 3, shift: true, shiftAt: 3,
+    limit: 13, t2: 12.5, t3: 12, optR: 8,
+    hints: ['1つの比だけでは、坂で止まらない比にすると直線で遅い（いちばん速くても15秒ほど）。', '1速は坂用に大きい比、2速は直線用に小さい比。坂をのぼりきった3m地点で切りかえよう。'],
+    learn: 'hensoku' }
+];
+const LEARN = {
+  zousoku: { t: '速度伝達比（ギア比）', b: '速度伝達比 ＝ 被動の歯数 ÷ 駆動の歯数。出力の回転速度 ＝ 駆動の回転速度 ÷ 速度伝達比。1より小さいと速くなる（増速）。' },
+  kakezan: { t: '2段にすると、比はかけ算', b: '2段歯車では、全体の速度伝達比は1段目の比 × 2段目の比。小さめの歯車でも、大きく減速できる。' },
+  muki: { t: '回る向きと中間歯車', b: 'かみ合うたびに向きが反対になる。中間歯車は、速さを変えずに向きだけを変える。' },
+  tokei: { t: '時計は2段で 12：1', b: '時針は分針の1/12の速さ。12＝3×4のように2段に分けると、手ごろな大きさの歯車で作れる。' },
+  chikara: { t: '力（トルク）も比の分だけ変わる', b: '出力のトルク ＝ モーターのトルク × 速度伝達比。必要なトルクより小さいと、止まって動けない。' },
+  saka: { t: '速さと力は引きかえ', b: '比を大きくすると力は出るが遅くなる。小さくすると速いが坂で止まる。仕事の量は同じなので、（歯車のまさつの損を考えなければ、仕事の量は同じ）。だから、ちょうどよい比がある。' },
+  omoi: { t: '重いときは、比を大きく', b: '荷物が重くなると、要るトルクが大きくなり、ちょうどよい比は大きいほうへずれる。' },
+  heichi: { t: '平らな道は速さ重視', b: '坂がなければ、大きな力はいらない。比を小さくして最高速度を上げる。ただし小さすぎると加速がにぶい。' },
+  course: { t: 'いちばん苦しい所で決まる', b: 'コースの中でいちばん急な坂で止まらない比を選び、その中でいちばん速いものをさがす。' },
+  denchi: { t: '力が弱いモーターには大きい比', b: 'モーターの力が弱くなったら、速度伝達比を大きくして力をおぎなう。代わりに最高速度は下がる。' },
+  rival: { t: 'タイムはコース全体で決まる', b: '平地で速い設定でも、坂で遅くなれば負ける。どこで時間を取られているかを、速さのグラフで確かめる。' },
+  hensoku: { t: '変速機＝比を切りかえるしくみ', b: '坂では大きい比（力）、平地では小さい比（速さ）。自転車や自動車の変速機と同じ考え方。' }
+};
+/*MISSIONS-END*/
+
+/* ================= 画面 ================= */
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmtR = r => (Math.round(r * 100) / 100).toString();
+const fmt1 = v => (Math.round(v * 10) / 10).toFixed(1);
+const fmtRpm = v => { const a = Math.abs(v); return Number.isInteger(Math.round(a * 10) / 10) ? String(Math.round(a)) : fmt1(a); };
+const ICON = {
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>',
+  hint: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>',
+  reset: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5"/></svg>',
+  play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
+  book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 5v16M8 7h7"/></svg>',
+  lab: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3M7.5 15h9"/></svg>',
+  list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>',
+  next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
+  arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  star: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg>'
+};
+const chalText = m => m.chal === 2 ? '歯車2個（1段）だけで★3を取る' : `歯車${m.chal}個以内で★3を取る`;
+const starsHTML = (n, label = true) => `<span class="stars" ${label ? `role="img" aria-label="星${n}つ"` : ''}>${[1, 2, 3].map(i => `<span class="${i <= n ? 'on' : ''}">${ICON.star}</span>`).join('')}</span>`;
+
+/* ---------- 保存 ---------- */
+const STORE_KEY = 'gear-tune-garage-v1';
+const store = (() => { try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch (e) { return {}; } })();
+store.found ||= {}; store.chal ||= {}; store.stars ||= {}; store.best ||= {}; store.notes ||= []; store.tries ||= {}; store.solved ||= {};
+const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) { } };
+
+/* ---------- 歯車の絵 ---------- */
+function gearPath(z, cx = 0, cy = 0, m = 1) {
+  const r = z * m / 2, ra = r + m, rf = r - 1.25 * m, p = 2 * Math.PI / z, pts = [];
+  for (let i = 0; i < z; i++) {
+    const c = i * p;
+    pts.push([rf, c - p / 2], [rf, c - p * 0.27], [ra, c - p * 0.13], [ra, c + p * 0.13], [rf, c + p * 0.27]);
+  }
+  return 'M' + pts.map(([rr, a]) => (cx + rr * Math.cos(a)).toFixed(2) + ' ' + (cy + rr * Math.sin(a)).toFixed(2)).join('L') + 'Z';
+}
+const ROLE_COL = { drive: ['var(--drive)', 'var(--drive-bg)'], driven: ['var(--driven)', 'var(--driven-bg)'], idler: ['var(--idler)', 'var(--idler-bg)'], none: ['var(--line2)', 'var(--soft)'] };
+function miniGear(z, role = 'none') {
+  const [s, f] = ROLE_COL[role]; const R = z / 2 + 1.2;
+  return `<svg viewBox="${-R} ${-R} ${2 * R} ${2 * R}" aria-hidden="true"><path d="${gearPath(z)}" fill="${f}" stroke="${s}" stroke-width="${R / 14}"/><circle r="${Math.max(1.2, z / 9)}" fill="#fff" stroke="${s}" stroke-width="${R / 18}"/></svg>`;
+}
+// 歯車列の配置。かみ合う位置と、かみ合いの位相（歯と歯のすき間がぴったり合う角度）を計算する
+function layoutTrain(st) {
+  const gears = []; let A = { x: 0, y: 0 };
+  const shafts = [{ x: 0, y: 0 }];
+  st.forEach((s, i) => {
+    const a = s.a || 20, b = s.b || 20, phi = (i % 2 === 0 ? -1 : 1) * 0.3, ok = !!(s.a && s.b);
+    gears.push({ z: a, role: s.a ? 'drive' : 'none', x: A.x, y: A.y, stage: i, kind: 'A', ok });
+    let B;
+    if (s.idler) {
+      const p1 = phi - 0.75, p2 = phi + 0.75;
+      const I = { x: A.x + (a + IDLER_Z) / 2 * Math.cos(p1), y: A.y + (a + IDLER_Z) / 2 * Math.sin(p1) };
+      B = { x: I.x + (IDLER_Z + b) / 2 * Math.cos(p2), y: I.y + (IDLER_Z + b) / 2 * Math.sin(p2) };
+      gears.push({ z: IDLER_Z, role: 'idler', x: I.x, y: I.y, stage: i, kind: 'I', p1, ok });
+      gears.push({ z: b, role: s.b ? 'driven' : 'none', x: B.x, y: B.y, stage: i, kind: 'B', p2, a, ok });
+    } else {
+      B = { x: A.x + (a + b) / 2 * Math.cos(phi), y: A.y + (a + b) / 2 * Math.sin(phi) };
+      gears.push({ z: b, role: s.b ? 'driven' : 'none', x: B.x, y: B.y, stage: i, kind: 'B', phi, a, ok });
+    }
+    shafts.push(B); A = B;
+  });
+  return { gears, shafts };
+}
+// 軸0（モーター）の角度 th0 から、すべての歯車の角度を出す
+function gearAngles(st, lay, th0) {
+  const ang = []; let thA = th0, gi = 0;
+  st.forEach((s, i) => {
+    const a = s.a || 20, b = s.b || 20;
+    ang[gi++] = thA;
+    let thB;
+    if (s.idler) {
+      const gI = lay.gears[gi], gB = lay.gears[gi + 1];
+      const thI = gI.p1 + Math.PI + Math.PI / IDLER_Z - (a / IDLER_Z) * (thA - gI.p1);
+      thB = gB.p2 + Math.PI + Math.PI / b - (IDLER_Z / b) * (thI - gB.p2);
+      ang[gi++] = thI; ang[gi++] = thB;
+    } else {
+      const gB = lay.gears[gi];
+      thB = gB.phi + Math.PI + Math.PI / b - (a / b) * (thA - gB.phi);
+      ang[gi++] = thB;
+    }
+    thA = thB;
+  });
+  return ang;
+}
+
+/* ---------- 第1章：組み合わせの図鑑（部品箱で作れる正解を全部数える） ---------- */
+const keyOf = st => st.map(s => `${s.a}-${s.b}${s.idler ? 'i' : ''}`).sort().join('/'); // 段の順番を入れかえただけのものは同じ組み合わせ
+const SOLS = {};
+function solutionsOf(m) {
+  if (SOLS[m.id]) return SOLS[m.id];
+  const want = m.goal.ratio || m.motorRpm / m.goal.rpm, keys = Object.keys(m.inv).filter(k => k !== 'idler').map(Number), out = new Set();
+  const rec = (st, left) => {
+    if (st.length) { const R = ENG.ratioOf(st); if (Math.abs(R - want) < 1e-9 && (!m.goal.dir || (m.goal.dir === 'same') === ENG.sameDir(st))) out.add(keyOf(st)); }
+    if (st.length >= m.maxStages) return;
+    for (const a of keys) for (const b of keys) {
+      const l = { ...left }; if (!l[a]) continue; l[a]--; if (!l[b]) continue; l[b]--;
+      rec([...st, { a, b }], l);
+      if (m.idler && l.idler) rec([...st, { a, b, idler: true }], { ...l, idler: l.idler - 1 });
+    }
+  };
+  rec([], { ...m.inv });
+  return (SOLS[m.id] = [...out]);
+}
+
+/* ---------- 状態 ---------- */
+const S = { screen: 'home', mid: null, trains: [[]], ti: 0, shiftAt: 3, anim: null, last: null, hintN: 0, lab: { course: 'hill', cargo: 0, batt: 'std', direct: false, R: 8 }, speed: 1, sweep: null, undo: null };
+const missionById = id => MISSIONS.find(m => m.id === id);
+function labMission() {
+  const c = COURSE[S.lab.course];
+  return { id: 'lab', ch: 0, type: 'run', dev: 'car', title: '自由ラボ', story: '条件を変えて、ギア比とタイムの関係を調べよう。',
+    motor: S.lab.batt === 'weak' ? MOTOR.weak : MOTOR.std, veh: { ...CAR, mass: CAR.mass + S.lab.cargo }, segs: c.segs, inv: null, maxStages: 3, cargo: S.lab.cargo, weak: S.lab.batt === 'weak', lab: true };
+}
+const curM = () => S.mid === 'lab' ? labMission() : missionById(S.mid);
+const train = () => S.trains[S.ti];
+const direct = () => S.mid === 'lab' && S.lab.direct;
+const curRs = () => direct() ? [S.lab.R] : S.trains.map(ENG.ratioOf);
+const posToR = v => Math.round(Math.pow(40, v / 1000) * 100) / 100, rToPos = R => Math.round(Math.log(R) / Math.log(40) * 1000);
+
+/* ---------- 共通の帯 ---------- */
+function topbar(html) { $('#topbar').innerHTML = html; }
+function homeBar() {
+  topbar(`<a class="ttl" href="#home" style="color:inherit;text-decoration:none">${miniGear(16, 'drive').replace('<svg', '<svg style="width:28px;height:28px"')}<span>ギア比チューン ガレージ</span></a><span class="grow"></span>
+  <a class="btn ghost" href="#note">${ICON.book}<span>チューン手帳</span></a>`);
+}
+
+/* ---------- 表紙 ---------- */
+function heroArt() {
+  const g1 = gearPath(30, 0, 0), g2 = gearPath(15, 0, 0);
+  return `<svg class="hero-art" viewBox="-40 -36 110 64" aria-hidden="true">
+    <g id="hg1"><path d="${g1}" fill="var(--drive-bg)" stroke="var(--drive)" stroke-width="1.2"/><circle r="4" fill="#fff" stroke="var(--drive)" stroke-width="1.2"/></g>
+    <g transform="translate(${22.5 * Math.cos(-0.3)} ${22.5 * Math.sin(-0.3)})"><g id="hg2"><path d="${g2}" fill="var(--driven-bg)" stroke="var(--driven)" stroke-width="1.2"/><circle r="2.6" fill="#fff" stroke="var(--driven)" stroke-width="1.2"/></g></g>
+  </svg>`;
+}
+function renderHome() {
+  homeBar();
+  const done = MISSIONS.filter(m => store.stars[m.id]).length;
+  const next = MISSIONS.find(m => !store.stars[m.id]);
+  const total = MISSIONS.reduce((n, m) => n + (store.stars[m.id] || 0), 0);
+  $('#app').innerHTML = `<section class="hero"><div class="hero-card">
+    <div class="rise">${heroArt()}</div>
+    <h1 class="rise d2"><small>技術科 × 歯車シミュレーション</small><span class="ln">ギア比チューン</span><br><span class="ln">ガレージ</span></h1>
+    <p class="lead rise d3">歯車の組み合わせを変えて、速さと力をチューン（調整）。坂道・重い荷物・時計の針まで、思いどおりに動かそう。</p>
+    <div class="row rise d3">
+      <a class="btn primary big" href="#play/${next ? next.id : 'm1'}">${ICON.play}${done ? `続きから：ステージ${MISSIONS.indexOf(next || MISSIONS[0]) + 1}` : 'ステージ1から始める'}</a>
+    </div>
+    <div class="row rise d3" style="margin-top:var(--s3)">
+      <a class="btn" href="#select">${ICON.list}ステージをえらぶ</a>
+      <a class="btn" href="#lab">${ICON.lab}自由ラボ</a>
+    </div>
+    <p class="cont">${done ? `クリア ${done}/${MISSIONS.length}ステージ・星 ${total}/${MISSIONS.length * 3}・チャレンジ ${MISSIONS.filter(m => store.chal[m.id]).length}/${MISSIONS.filter(m => m.chal).length}` : '全12ステージ＋自由ラボ。進み具合はこの端末のブラウザにだけ保存されます。'}</p>
+  </div></section>`;
+  if (!RM) spinHero();
+}
+function spinHero() {
+  let t0 = performance.now();
+  const step = now => {
+    const g1 = $('#hg1'), g2 = $('#hg2'); if (!g1) return;
+    const th = (now - t0) / 1000 * 0.35, phi = -0.3;
+    const th2 = phi + Math.PI + Math.PI / 15 - 2 * (th - phi);
+    g1.setAttribute('transform', `rotate(${th * 180 / Math.PI})`);
+    g2.setAttribute('transform', `rotate(${th2 * 180 / Math.PI})`);
+    if (now - t0 < 2600) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+/* ---------- ステージ一覧 ---------- */
+function renderSelect() {
+  homeBar();
+  const next = MISSIONS.find(m => !store.stars[m.id]);
+  $('#app').innerHTML = `<div class="wrap"><div class="row" style="justify-content:space-between"><h1>ステージをえらぶ</h1><a class="btn" href="#lab">${ICON.lab}自由ラボ</a></div>
+  <p class="sub" style="margin-top:var(--s2)">上から順に進むと、速度伝達比 → 力と速さ → チューンナップ の順に学べます。</p>
+  ${CHAPTERS.map(c => `<section class="chap"><h2>第${c.n}章 ${esc(c.t)}<span class="sub">${esc(c.d)}</span></h2><div class="mgrid">
+    ${MISSIONS.filter(m => m.ch === c.n).map(m => {
+      const i = MISSIONS.indexOf(m) + 1, st = store.stars[m.id] || 0, b = store.best[m.id];
+      return `<a class="mcard ${next === m ? 'next' : ''}" href="#play/${m.id}" style="color:inherit;text-decoration:none">
+        <span class="no">ステージ ${i}${next === m ? '・つぎはここ' : ''}${m.chal ? (store.chal[m.id] ? '・チャレンジ✓' : '・チャレンジあり') : ''}</span><span class="t">${esc(m.title)}</span><span class="d">${esc(m.story)}</span>
+        <span class="foot">${starsHTML(st)}<span class="small sub num">${b != null && m.type === 'run' ? `ベスト ${b.toFixed(2)}秒` : m.type === 'fixed' && st ? `正解 ${(store.found[m.id] || []).length}/${solutionsOf(m).length}通り` : st ? 'クリア' : '未クリア'}</span></span></a>`;
+    }).join('')}</div></section>`).join('')}
+  </div>`;
+}
+
+/* ---------- 手帳 ---------- */
+function renderNote() {
+  homeBar();
+  const keys = Object.keys(LEARN);
+  $('#app').innerHTML = `<div class="wrap" style="max-width:860px"><h1>チューン手帳</h1>
+  <p class="sub" style="margin-top:var(--s2)">ステージをクリアすると、わかったことがここにたまります（${store.notes.length}/${keys.length}）。チャレンジ達成 ${MISSIONS.filter(m => store.chal[m.id]).length}/${MISSIONS.filter(m => m.chal).length}。</p>
+  <div class="notes">${keys.map((k, i) => {
+    const m = MISSIONS.find(x => x.learn === k), got = store.notes.includes(k);
+    return `<div class="nitem ${got ? '' : 'locked'}"><span class="ic" aria-hidden="true">${got ? '✓' : i + 1}</span><div>
+      <h3>${got ? esc(LEARN[k].t) : 'まだ見つけていない'}</h3>
+      <p>${got ? esc(LEARN[k].b) : '…'}</p>
+      <p class="from">ステージ${MISSIONS.indexOf(m) + 1}「${esc(m.title)}」${got ? 'で見つけた' : 'をクリアすると開く'}</p></div></div>`;
+  }).join('')}</div>
+  <div class="card formula"><h2>ガレージの公式</h2><table>
+    <tr><th>速度伝達比</th><td>被動の歯数 ÷ 駆動の歯数（2段なら、各段の比のかけ算）</td></tr>
+    <tr><th>出力の回転速度</th><td>モーターの回転速度 ÷ 速度伝達比</td></tr>
+    <tr><th>出力のトルク</th><td>モーターのトルク × 速度伝達比（このゲームでは、歯車のまさつによる損は考えない）</td></tr>
+    <tr><th>回る向き</th><td>かみ合うたびに反対。かみ合いが偶数回ならモーターと同じ向き</td></tr>
+    <tr><th>このゲームのモーター</th><td>止まっているとき力（トルク）がいちばん大きく、速く回るほど力が小さくなる（直流モーターの性質）</td></tr>
+  </table></div>
+  <div class="row" style="margin-top:var(--s4)"><a class="btn" href="#select">${ICON.list}ステージをえらぶ</a></div></div>`;
+}
+
+/* ---------- プレイ ---------- */
+function initTrains(m) {
+  if (m.type === 'fixed') return [[{ a: null, b: null, idler: false }]];
+  const base = [{ a: 20, b: 20, idler: false }];
+  if (m.shift) return [JSON.parse(JSON.stringify(base)), JSON.parse(JSON.stringify(base))];
+  return [base];
+}
+function enterPlay(id) {
+  const m = id === 'lab' ? null : missionById(id);
+  if (id !== 'lab' && !m) { location.hash = '#select'; return; }
+  S.mid = id; S.ti = 0; S.last = null; S.hintN = 0; S.sweep = null; stopAnim();
+  const mm = curM();
+  S.trains = initTrains(mm); S.shiftAt = mm.shiftAt || 3;
+  renderPlay();
+}
+function renderPlay() {
+  const m = curM(), idx = MISSIONS.indexOf(m);
+  topbar(`<a class="btn ghost" href="#select" aria-label="ステージ一覧へ">${ICON.back}<span class="hide-sm">一覧</span></a>
+    <div class="ttl"><span class="badge">${m.lab ? 'ラボ' : '<span class="hide-sm">ステージ </span>' + (idx + 1)}</span><span>${esc(m.title)}</span></div><span class="grow"></span>
+    ${m.lab ? '' : `<button class="btn" id="hintBtn" aria-label="ヒント">${ICON.hint}<span class="hide-sm">ヒント</span></button>`}
+    <button class="btn ghost" id="resetBtn" aria-label="組み合わせをはじめにもどす">${ICON.reset}<span class="hide-sm">はじめから</span></button>`);
+  const run = m.type === 'run';
+  $('#app').innerHTML = `<div class="wrap"><div class="play">
+    <div class="play-left">
+      <div class="card goal-card" id="goalCard"></div>
+      <div class="stage-wrap"><canvas id="stage" width="760" height="380" aria-label="動かしたようすの図"></canvas>
+        <div class="ratio-chip" id="ratioChip" aria-live="off"></div>
+        ${run ? `<div class="speed-seg"><div class="seg" role="group" aria-label="再生の速さ"><button data-sp="1" aria-pressed="${S.speed === 1}">ふつう</button><button data-sp="3" aria-pressed="${S.speed === 3}">はやおくり</button></div></div>` : ''}
+        <div class="meters" id="meters"></div></div>
+      <div id="resultBox" aria-live="polite"></div>
+      ${run ? `<div class="card graph-card" id="graphCard"></div>` : ''}
+    </div>
+    <div class="play-right">
+      ${m.lab ? `<div class="card" id="labCard"></div>` : ''}
+      <div class="card" id="builder"></div>
+      <div class="card calc" id="calc"></div>
+      <div class="runbar"><button class="btn primary big" id="runBtn">${ICON.play}<span>${run ? '走らせる' : '動かしてみる'}</span></button><div class="why-disabled" id="runWhy" hidden></div></div>
+    </div>
+  </div></div>`;
+  if (m.dev === 'crane') $('#runBtn span').textContent = '持ち上げる';
+  renderGoal(); if (m.lab) renderLab(); renderBuilder(); if (direct()) $('#builder').hidden = true; renderCalc(); renderMeters(); drawStage(0); renderGraph();
+  if (S.last) showResult(S.last);
+  $('#runBtn').onclick = runNow;
+  $('#resetBtn').onclick = () => {
+    const prev = JSON.stringify({ t: S.trains, s: S.shiftAt });
+    S.trains = initTrains(m); S.ti = 0; S.shiftAt = m.shiftAt || 3; stopAnim(); renderBuilder(); renderCalc(); drawStage(0);
+    toast('組み合わせをはじめにもどしました', () => { const p = JSON.parse(prev); S.trains = p.t; S.shiftAt = p.s; renderBuilder(); renderCalc(); drawStage(0); });
+  };
+  if ($('#hintBtn')) $('#hintBtn').onclick = () => { S.hintN = Math.min(m.hints.length, S.hintN + 1); renderGoal(); $('#goalCard').scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'nearest' }); };
+  document.querySelectorAll('[data-sp]').forEach(b => b.onclick = () => { S.speed = +b.dataset.sp; document.querySelectorAll('[data-sp]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+}
+function renderGoal() {
+  const m = curM();
+  let rows = '';
+  if (m.type === 'fixed') {
+    rows += m.unit === 'clock' ? `<dt>入力</dt><dd>分針の軸（1時間で1回転・右回り）</dd><dt>目標</dt><dd>時針の軸を12時間で1回転</dd>`
+      : `<dt>モーター</dt><dd class="num">1分に${m.motorRpm}回転（右回り）</dd><dt>目標</dt><dd class="num">1分に${m.goal.rpm}回転</dd>`;
+    if (m.goal.dir) rows += `<dt>向き</dt><dd>モーターと${m.goal.dir === 'same' ? '同じ（右回り）' : '反対（左回り）'}</dd>`;
+    rows += `<dt>部品箱</dt><dd>${invText(m.inv)}</dd><dt>段数</dt><dd>${m.maxStages}段まで</dd><dt>見つけた正解</dt><dd class="num">${(store.found[m.id] || []).length}/${solutionsOf(m).length}通り</dd>`;
+  } else {
+    rows += `<dt>モーター</dt><dd>${esc(m.motor.name)}（最大トルク ${m.motor.ts} N·cm・最高 ${m.motor.n0}回転/分）</dd>`;
+    rows += m.dev === 'crane' ? `<dt>荷物</dt><dd>${m.veh.mass}kg・ドラムの半径 ${m.veh.r * 100}cm</dd>` : `<dt>車</dt><dd>${m.veh.mass}kg${m.cargo ? `（荷物${m.cargo}kgをふくむ）` : ''}・タイヤの半径 ${m.veh.r * 100}cm</dd>`;
+    if (!m.lab) rows += `<dt>目標</dt><dd class="num">${m.rival ? `ライバルより速く（${esc(m.rival.name)}・比${m.rival.R}）` : `${m.limit}秒以内`}　<span class="sub">★★ ${m.t2}秒・★★★ ${m.t3}秒</span></dd>`;
+    rows += `<dt>部品箱</dt><dd>${m.inv ? invText(m.inv) : '歯車はいくつでも使える'}</dd>`;
+    if (m.chal) rows += `<dt>チャレンジ</dt><dd>${chalText(m)} ${store.chal[m.id] ? '<span style="color:var(--ok)">✓ 達成</span>' : '<span class="sub">（まだ）</span>'}</dd>`;
+  }
+  const hints = m.hints ? m.hints.slice(0, S.hintN) : [];
+  $('#goalCard').innerHTML = `<p class="story">${esc(m.story)}</p><dl class="goal-list">${rows}</dl>
+    ${hints.map((h, i) => `<div class="note warn" style="margin-top:var(--s3)"><b>ヒント${i + 1}</b>　${esc(h)}</div>`).join('')}
+    ${m.hints && S.hintN && S.hintN < m.hints.length ? `<p class="small sub" style="margin-top:var(--s2)">もう一度「ヒント」を押すと、次のヒントが出ます。</p>` : ''}`;
+}
+function labKey(m) { if (m.type !== 'run' || m.dev === 'crane' || m.shift) return null; return Object.keys(COURSE).find(k => COURSE[k].segs === m.segs) || null; }
+function invText(inv) {
+  return Object.entries(inv).filter(([k]) => k !== 'idler').sort((a, b) => a[0] - b[0]).map(([z, n]) => `${z}歯${n > 1 ? '×' + n : ''}`).join('・') + (inv.idler ? `・中間歯車×${inv.idler}` : '');
+}
+function remaining(m, z, exclude) {
+  if (!m.inv) return Infinity;
+  const u = ENG.used(S.trains); let n = (m.inv[z] || 0) - (u[z] || 0);
+  if (exclude && exclude === z) n += 1;
+  return n;
+}
+
+/* 自由ラボの条件 */
+function renderLab() {
+  const L = S.lab;
+  const seg = (key, opts) => `<div class="seg" role="group">${opts.map(([v, t]) => `<button data-lab="${key}" data-v="${v}" aria-pressed="${String(L[key]) === String(v)}">${t}</button>`).join('')}</div>`;
+  $('#labCard').innerHTML = `<h2>条件を変える</h2><div class="lab-ctl">
+    <div><div class="k">コース</div>${seg('course', [['hill', '坂道'], ['dash', '直線'], ['mix', '山あり谷あり'], ['shift', '急坂＋直線']])}</div>
+    <div><div class="k">荷物</div>${seg('cargo', [[0, 'なし'], [1, '1kg'], [2, '2kg']])}</div>
+    <div><div class="k">電池</div>${seg('batt', [['std', '新品'], ['weak', 'へった']])}</div>
+    <div><div class="k">速度伝達比の決め方</div>${seg('direct', [['false', '歯車で組む'], ['true', 'スライダーで決める']])}</div>
+    ${L.direct ? `<div><label class="k" for="labR">速度伝達比：<b class="num" id="labRv" style="color:var(--accent-text);font-size:var(--fs-h2)">${fmtR(L.R)}</b></label>
+      <input type="range" id="labR" min="0" max="1000" step="1" value="${rToPos(L.R)}" style="width:100%;height:var(--tap);accent-color:var(--accent)">
+      <p class="small sub">動かすと、下の「力」と「速さ」の棒が反対向きに変わる。決めたら「走らせる」。</p></div>` : ''}</div>`;
+  document.querySelectorAll('[data-lab]').forEach(b => b.onclick = () => {
+    const k = b.dataset.lab; S.lab[k] = k === 'cargo' ? +b.dataset.v : k === 'direct' ? b.dataset.v === 'true' : b.dataset.v;
+    $('#builder').hidden = !!S.lab.direct;
+    S.last = null; S.sweep = null; stopAnim(); renderGoal(); renderLab(); renderCalc(); drawStage(0); renderGraph(); $('#resultBox').innerHTML = '';
+  });
+  if ($('#labR')) $('#labR').oninput = e => { S.lab.R = posToR(+e.target.value); $('#labRv').textContent = fmtR(S.lab.R); S.last = null; setRunBtn(true); renderCalc(); };
+}
+
+/* ギアボックス（組み立て） */
+function renderBuilder() {
+  const m = curM(), st = train();
+  const tabs = m.shift ? `<div class="tabs seg" role="group" aria-label="編集するギア">${['1速（坂用）', '2速（直線用）'].map((t, i) => `<button data-ti="${i}" aria-pressed="${S.ti === i}">${t}　比 ${ENG.complete(S.trains[i]) ? fmtR(ENG.ratioOf(S.trains[i])) : '—'}</button>`).join('')}</div>` : '';
+  const rows = st.map((s, i) => `<div class="stage-row">
+      <span class="stage-no">${i + 1}段目</span>
+      ${slotBtn(s.a, 'drive', i)}
+      <span class="arrow-mid">${ICON.arrow}${m.idler ? `<button class="idler-btn" data-idler="${i}" aria-pressed="${!!s.idler}" ${!s.idler && remaining(m, 'idler') <= 0 ? 'disabled' : ''}>中間${s.idler ? 'あり' : 'なし'}</button>` : ''}</span>
+      ${slotBtn(s.b, 'driven', i)}
+      <span class="stage-tail"><span class="stage-ratio num">${s.a && s.b ? '比 ' + fmtR(s.b / s.a) : '比 —'}</span>${st.length > 1 ? `<button class="icon-btn" data-del="${i}" aria-label="${i + 1}段目を外す">${ICON.trash}</button>` : ''}</span>
+    </div>`).join('');
+  $('#builder').innerHTML = `<h2>ギアボックス</h2>${tabs}
+    <svg class="gbox-svg" id="gbox" role="img" aria-label="歯車の組み合わせの図"></svg>
+    <div class="gbox-legend"><span><i class="sw" style="background:var(--drive-bg);border-color:var(--drive)"></i>駆動（回す側）</span><span><i class="sw" style="background:var(--driven-bg);border-color:var(--driven)"></i>被動（回される側）</span>${m.idler ? '<span><i class="sw" style="background:var(--idler-bg);border-color:var(--idler)"></i>中間歯車</span>' : ''}<span>同じ軸の2枚は一緒に回る（2段歯車）</span></div>
+    ${rows}
+    <div class="builder-foot">${st.length < m.maxStages ? `<button class="btn" id="addStage">${ICON.plus}段をふやす（${st.length + 1}段目）</button>` : `<span class="small sub">このステージは${m.maxStages}段まで</span>`}</div>
+    ${m.shift ? `<div class="shift-ctl"><label for="shiftAt"><b>切りかえる場所</b>：スタートから <span class="num" id="shiftV">${fmt1(S.shiftAt)}</span>m（坂は3mまで）</label><input type="range" id="shiftAt" min="0.5" max="12" step="0.5" value="${S.shiftAt}"></div>` : ''}`;
+  drawGbox();
+  document.querySelectorAll('[data-slot]').forEach(b => b.onclick = () => openPicker(+b.dataset.i, b.dataset.slot));
+  document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+    const i = +b.dataset.del, prev = JSON.stringify(S.trains);
+    train().splice(i, 1); changed();
+    toast(`${i + 1}段目を外しました`, () => { S.trains = JSON.parse(prev); changed(); });
+  });
+  document.querySelectorAll('[data-idler]').forEach(b => b.onclick = () => { const s = train()[+b.dataset.idler]; s.idler = !s.idler; changed(); });
+  document.querySelectorAll('[data-ti]').forEach(b => b.onclick = () => { S.ti = +b.dataset.ti; renderBuilder(); });
+  if ($('#addStage')) $('#addStage').onclick = () => { train().push({ a: null, b: null, idler: false }); changed(); openPicker(train().length - 1, 'a'); };
+  if ($('#shiftAt')) $('#shiftAt').oninput = e => { S.shiftAt = +e.target.value; $('#shiftV').textContent = fmt1(S.shiftAt); renderCalc(); drawStage(0); };
+}
+function slotBtn(z, role, i) {
+  const key = role === 'drive' ? 'a' : 'b', lbl = role === 'drive' ? '駆動' : '被動';
+  return `<button class="slot ${role} ${z ? '' : 'empty'}" data-slot="${key}" data-i="${i}" aria-label="${i + 1}段目の${lbl}の歯車：${z ? z + '歯' : '未選択'}。押してえらぶ">
+    ${z ? miniGear(z, role) : ''}<span><span class="lbl">${lbl}</span><span class="z">${z ? z + '歯' : 'えらぶ'}</span></span></button>`;
+}
+function setRunBtn(primary, label) {
+  const rb = $('#runBtn'); if (!rb) return; const m = curM();
+  rb.classList.toggle('primary', primary);
+  $('#runBtn span').textContent = label || (m.type === 'run' ? (m.dev === 'crane' ? '持ち上げる' : '走らせる') : '動かしてみる');
+}
+function changed() { S.last = null; stopAnim(); setRunBtn(true); renderBuilder(); renderCalc(); drawStage(0); $('#resultBox').innerHTML = ''; }
+
+let pick = null;
+function openPicker(i, key) {
+  const m = curM(), s = train()[i]; pick = { i, key };
+  const cur = s[key];
+  $('#pickerTitle').textContent = `${i + 1}段目の${key === 'a' ? '駆動（回す側）' : '被動（回される側）'}の歯車`;
+  const list = m.inv ? TEETH.filter(z => m.inv[z]) : TEETH;
+  $('#pickerBody').innerHTML = `<div class="pick-grid">${list.map(z => {
+    const left = remaining(m, z, cur), dis = left <= 0 && cur !== z;
+    return `<button class="pick" data-z="${z}" aria-pressed="${cur === z}" ${dis ? 'disabled' : ''}>${miniGear(z, key === 'a' ? 'drive' : 'driven')}<span class="z">${z}歯</span><span class="c">${m.inv ? (dis ? 'もうない' : `のこり${cur === z ? left - 1 : left}`) : '何個でも'}</span></button>`;
+  }).join('')}</div>${cur ? `<div class="row" style="margin-top:var(--s3)"><button class="btn" id="pickClear">${ICON.trash}この歯車を外す</button></div>` : ''}
+  <p class="small sub" style="margin-top:var(--s3)">歯の大きさはどれも同じなので、歯数が多いほど大きな歯車になります。</p>`;
+  $('#pickerBody').querySelectorAll('[data-z]').forEach(b => b.onclick = () => { s[key] = +b.dataset.z; closePicker(); changed(); });
+  if ($('#pickClear')) $('#pickClear').onclick = () => { s[key] = null; closePicker(); changed(); };
+  const d = $('#picker'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+}
+function closePicker() { const d = $('#picker'); if (d.close) d.close(); else d.removeAttribute('open'); }
+$('#pickerClose').onclick = closePicker;
+$('#picker').addEventListener('click', e => { if (e.target.id === 'picker') closePicker(); });
+
+let GB = null; // ギアボックスの描画情報
+function drawGbox() {
+  const st = train(), svg = $('#gbox'); if (!svg) return;
+  const lay = layoutTrain(st.length ? st : [{ a: null, b: null }]);
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (const g of lay.gears) { const R = g.z / 2 + 1.5; x0 = Math.min(x0, g.x - R); y0 = Math.min(y0, g.y - R); x1 = Math.max(x1, g.x + R); y1 = Math.max(y1, g.y + R); }
+  x0 -= 4; y0 -= 10; x1 += 4; y1 += 10;
+  // 画面上の1pxが何単位か（文字を14px以上にするため）
+  const cw = svg.clientWidth || 480, chh = svg.clientHeight || 220, sc = Math.min(cw / (x1 - x0), chh / (y1 - y0)), k = 1 / sc;
+  const ox = (cw - (x1 - x0) * sc) / 2 - x0 * sc, oy = (chh - (y1 - y0) * sc) / 2 - y0 * sc;
+  const PX = x => ox + x * sc, PY = y => oy + y * sc;
+  svg.setAttribute('viewBox', `0 0 ${cw} ${chh}`);
+  const sw = Math.max(1.6 * k, 0.3), fs = 14;
+  // 奥から順に描く：1段目→2段目→3段目（同じ軸の2枚は、あとの段が手前）
+  const layer = g => g.kind === 'A' ? g.stage : g.stage + (g.kind === 'B' ? 0.5 : 0.25);
+  const order = lay.gears.map((g, i) => i).sort((i, j) => layer(lay.gears[i]) - layer(lay.gears[j]));
+  const m = curM(), dev = { car: '車輪へ', crane: 'ドラムへ', fan: '扇風機へ', merry: 'メリーゴーランドへ', conveyor: 'コンベアへ', clock: '時針へ' }[m.dev];
+  const lastS = lay.shafts[lay.shafts.length - 1], s0 = lay.shafts[0];
+  const lbl = (x, y, t, anchor = 'middle', col = 'var(--sub)', wgt = 700, size = fs) => `<text x="${PX(x).toFixed(1)}" y="${PY(y).toFixed(1)}" text-anchor="${anchor}" dominant-baseline="middle" font-size="${size}" font-weight="${wgt}" fill="${col}" style="paint-order:stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">${t}</text>`;
+  svg.innerHTML = `<g transform="translate(${ox.toFixed(2)} ${oy.toFixed(2)}) scale(${sc.toFixed(4)})">` + order.map(i => {
+    const g = lay.gears[i], [scol, f] = ROLE_COL[g.ok ? g.role : 'none'];
+    return `<g transform="translate(${g.x.toFixed(2)} ${g.y.toFixed(2)})"><g data-g="${i}"><path d="${gearPath(g.z)}" fill="${f}" stroke="${scol}" stroke-width="${sw.toFixed(2)}" ${g.ok ? '' : `stroke-dasharray="${(sw * 3).toFixed(2)} ${(sw * 2).toFixed(2)}"`} fill-opacity="${g.ok ? .94 : .5}"/><line x1="0" y1="0" x2="${g.z / 2 - 2}" y2="0" stroke="${scol}" stroke-width="${sw.toFixed(2)}" opacity=".7"/></g>
+      <circle r="${Math.max(1.6, g.z / 10)}" fill="#fff" stroke="${scol}" stroke-width="${sw.toFixed(2)}"/></g>`;
+  }).join('') + '</g>' + lay.gears.map(g => g.ok ? lbl(g.x, g.y - (g.z / 2 - 1.6) + 9 * k, g.z, 'middle', 'var(--ink)', 900) : '').join('') + lbl(s0.x, y0 + 11 * k, m.unit === 'clock' ? '分針の軸' : 'モーター') + lbl(lastS.x, y1 - 11 * k, '出力 → ' + dev);
+  GB = { lay, st, th0: 0 };
+  setGboxAngle(0);
+}
+function setGboxAngle(th0) {
+  if (!GB) return; GB.th0 = th0;
+  const ang = gearAngles(GB.st.length ? GB.st : [{ a: null, b: null }], GB.lay, th0);
+  document.querySelectorAll('#gbox [data-g]').forEach(el => { const i = +el.dataset.g; el.setAttribute('transform', `rotate(${(ang[i] * 180 / Math.PI).toFixed(2)})`); });
+}
+
+/* 計算ノート */
+function renderCalc() {
+  const m = curM(), box = $('#calc');
+  const ok = direct() || S.trains.every(ENG.complete);
+  updateRunBtn(ok);
+  if (!ok) { if ($('#ratioChip')) $('#ratioChip').innerHTML = ''; box.innerHTML = `<h2>計算ノート</h2><p class="sub">すべての歯車をえらぶと、速度伝達比が計算されます。</p>`; return; }
+  const st = train(), R = direct() ? S.lab.R : ENG.ratioOf(st);
+  const chip = $('#ratioChip'); if (chip) chip.innerHTML = m.shift ? `1速 <b class="num">${fmtR(ENG.ratioOf(S.trains[0]))}</b>・2速 <b class="num">${fmtR(ENG.ratioOf(S.trains[1]))}</b>` : `ギア比 <b class="num">${fmtR(R)}</b>${direct() ? '' : `<span class="sub">（${st.map(x => x.a + '→' + x.b).join('、')}）</span>`}`;
+  const eq = direct() ? 'スライダーで決めた値' : st.map(s => `${s.b}÷${s.a}`).join(' × ');
+  let html = `<h2>計算ノート${m.shift ? `（${S.ti + 1}速）` : ''}</h2><p class="eq">速度伝達比 ＝ ${eq} ＝ <span class="r num">${fmtR(R)}</span></p>`;
+  const same = ENG.sameDir(st), dirTxt = same ? 'モーターと同じ（右回り）' : 'モーターと反対（左回り）';
+  if (m.type === 'fixed') {
+    if (m.unit === 'clock') html += `<p class="line">出力の軸は <b class="num">${fmtR(R)}時間で1回転</b>（分針の 1/${fmtR(R)} の速さ）</p>`;
+    else html += `<p class="line">出力の回転速度 ＝ ${m.motorRpm} ÷ ${fmtR(R)} ＝ <b class="num">${fmtRpm(m.motorRpm / R)}回転/分</b></p>`;
+    html += `<p class="line">回る向き：かみ合い${ENG.flips(st)}回 → <b>${dirTxt}</b></p>`;
+  } else {
+    const mo = m.motor, need = ENG.needTorque(m), Tmax = mo.ts * R, nmax = mo.n0 / R, vmax = nmax / 60 * 2 * Math.PI * m.veh.r;
+    const pos = r => Math.min(100, Math.max(2, Math.log(r) / Math.log(40) * 100));
+    const needR = need / mo.ts;
+    const hasHill = m.segs.some(sg => sg.deg > 0), flatV = ENG.topSpeed(m, R, m.dev === 'crane' ? 90 : 0);
+    html += `<div class="bar-k"><span>力：出力の最大トルク（軸を回す力）</span><span class="v num">${mo.ts} × ${fmtR(R)} ＝ ${fmt1(Tmax)} N·cm</span></div>
+      <div class="bar force" role="img" aria-label="力の大きさ"><i style="width:${pos(R)}%"></i><span class="mark" style="left:${pos(needR)}%"></span></div>
+      <p class="mark-lbl">トルク＝軸を回す力の大きさ。N·cm は「軸から1cmの所を何N（ニュートン）の力で回すか」。</p>
+      <p class="mark-lbl">黒い線＝${m.dev === 'crane' ? '荷物を持ち上げるのに要る力' : hasHill ? 'いちばん急な坂をのぼるのに要る力' : '平らな道でタイヤを転がすのに要る力'}（${fmt1(need)} N·cm）。${Tmax > need ? '<b style="color:var(--ok)">✓ 線をこえている</b>' : '<b style="color:var(--ng)">⚠ 足りない。このままでは止まる</b>'}</p>
+      <div class="bar-k"><span>速さ：出力の回転速度（空回りのとき）</span><span class="v num">${mo.n0} ÷ ${fmtR(R)} ＝ ${fmtRpm(nmax)}回転/分</span></div>
+      <div class="bar speed" role="img" aria-label="速さの大きさ"><i style="width:${100 - pos(R) + 2}%"></i></div>
+      <p class="mark-lbl">${m.dev === 'crane' ? `荷物をつるして巻き上げる速さは、いちばん速くて <b class="num">秒速${flatV.toFixed(2)}m</b>（モーターの力と荷物の重さがつり合う速さ）。` : `平らな道で実際に出る最高速度は <b class="num">秒速${flatV.toFixed(2)}m</b>（空回りなら秒速${vmax.toFixed(2)}mだが、モーターは速く回るほど力が弱まり、タイヤや空気の抵抗とつり合う所で止まる）。`}</p>
+      <p class="mark-lbl">速度伝達比を大きくすると、力の棒がのび、速さの棒がちぢむ（まさつの損を考えなければ、仕事の量は同じ）。</p>`;
+    if (m.shift) { const R2 = ENG.ratioOf(S.trains[1 - S.ti]); html += `<p class="line sub">もう一方（${2 - S.ti}速）の比：<b class="num">${fmtR(R2)}</b>・切りかえ ${fmt1(S.shiftAt)}m地点</p>`; }
+  }
+  box.innerHTML = html;
+}
+function updateRunBtn(ok) {
+  const b = $('#runBtn'), w = $('#runWhy'); if (!b) return;
+  b.disabled = !ok; w.hidden = ok; if (!ok) w.textContent = 'すべての歯車（駆動と被動）をえらぶと動かせます。';
+}
+
+/* 計器 */
+function renderMeters(v = {}) {
+  const m = curM(), el = $('#meters'); if (!el) return;
+  if (m.type === 'fixed') {
+    el.innerHTML = `<div class="meter main"><div class="k">${m.unit === 'clock' ? '時針（出力）' : '出力の回転速度'}</div><div class="v num" id="mv0">${v.out ?? '—'}<small>${m.unit === 'clock' ? (v.out ? 'で1回転' : '') : '回転/分'}</small></div></div>
+      <div class="meter"><div class="k">${m.unit === 'clock' ? '分針（入力）' : 'モーター'}</div><div class="v num">${m.unit === 'clock' ? '1時間<small>で1回転</small>' : m.motorRpm + '<small>回転/分</small>'}</div></div>
+      <div class="meter"><div class="k">向き</div><div class="v" id="mv2">${v.dir ?? '—'}</div></div>
+      <div class="meter"><div class="k">使った歯車</div><div class="v num" id="mv3">${v.n ?? '—'}<small>個</small></div></div>`;
+  } else {
+    el.innerHTML = `<div class="meter main"><div class="k">タイム</div><div class="v num" id="mv0">${v.t ?? '0.00'}<small>秒</small></div></div>
+      <div class="meter"><div class="k">${m.dev === 'crane' ? '巻き上げの速さ' : '速さ'}</div><div class="v num" id="mv1">${v.v ?? '0.00'}<small>m/秒</small></div></div>
+      <div class="meter"><div class="k">モーター回転</div><div class="v num" id="mv2">${v.n ?? '0'}<small>回転/分</small></div></div>
+      <div class="meter"><div class="k">${m.dev === 'crane' ? '高さ' : '進んだ道のり'}</div><div class="v num" id="mv3">${v.x ?? '0.0'}<small>m</small></div></div>`;
+  }
+}
+
+/* ---------- 舞台の絵 ---------- */
+function fitCanvas(cv) {
+  const dpr = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth || 760, h = Math.round(w * (cv.clientWidth < 500 ? 0.62 : 0.5));
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.height = h + 'px'; }
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); return { ctx, w, h };
+}
+const CSSV = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+// p：{ th0 モーター角, ang 出力角, d 道のり, rival 道のり, t }
+function drawStage(_, p = {}) {
+  const cv = $('#stage'); if (!cv) return;
+  const m = curM(), { ctx, w, h } = fitCanvas(cv);
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = CSSV('--soft'); ctx.fillRect(0, 0, w, h);
+  if (m.type === 'fixed') drawDevice(ctx, w, h, m, p);
+  else if (m.dev === 'crane') drawCrane(ctx, w, h, m, p);
+  else drawCourse(ctx, w, h, m, p);
+}
+function txt(ctx, s, x, y, size, col, align = 'left', weight = 700) {
+  ctx.font = `${weight} ${size}px ${CSSV('--f-body')}`; ctx.fillStyle = col; ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function drawDevice(ctx, w, h, m, p) {
+  const cx = w / 2, cy = h / 2 + 6, R = Math.min(w, h) * 0.36, a = p.out || 0, ink = CSSV('--ink'), sub = CSSV('--sub');
+  ctx.lineWidth = 3; ctx.strokeStyle = ink; ctx.lineJoin = 'round';
+  if (m.dev === 'fan') {
+    ctx.fillStyle = '#cfc8bb'; ctx.fillRect(cx - 8, cy, 16, h - cy - 10); ctx.fillRect(cx - 60, h - 22, 120, 12);
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(a);
+    for (let k = 0; k < 3; k++) { ctx.rotate(Math.PI * 2 / 3); ctx.beginPath(); ctx.ellipse(R * 0.48, 0, R * 0.46, R * 0.17, 0.25, 0, Math.PI * 2); ctx.fillStyle = CSSV('--accent-bg'); ctx.fill(); ctx.stroke(); }
+    ctx.restore();
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.strokeStyle = sub; ctx.lineWidth = 2; ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, 12, 0, Math.PI * 2); ctx.fillStyle = ink; ctx.fill();
+  } else if (m.dev === 'merry') {
+    ctx.save(); ctx.translate(cx, cy); ctx.scale(1, 0.55);
+    ctx.beginPath(); ctx.arc(0, 0, R * 1.05, 0, Math.PI * 2); ctx.fillStyle = '#efe7d6'; ctx.fill(); ctx.strokeStyle = ink; ctx.stroke();
+    const cols = ['#f2c230', '#e98a6b', '#7fa7e6', '#8cc8a5', '#d9a0d0', '#f2c230'];
+    for (let k = 0; k < 6; k++) { const t = a + k * Math.PI / 3; ctx.beginPath(); ctx.arc(Math.cos(t) * R * 0.75, Math.sin(t) * R * 0.75, R * 0.16, 0, Math.PI * 2); ctx.fillStyle = cols[k]; ctx.fill(); ctx.stroke(); }
+    ctx.restore();
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, cy - R * 0.95); ctx.strokeStyle = ink; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx - R * 0.9, cy - R * 0.7); ctx.lineTo(cx, cy - R * 1.15); ctx.lineTo(cx + R * 0.9, cy - R * 0.7); ctx.closePath(); ctx.fillStyle = CSSV('--driven-bg'); ctx.fill(); ctx.stroke();
+  } else if (m.dev === 'conveyor') {
+    const L = w * 0.72, x0 = cx - L / 2, y = cy, rr = 26;
+    ctx.beginPath(); ctx.moveTo(x0, y - rr); ctx.lineTo(x0 + L, y - rr); ctx.arc(x0 + L, y, rr, -Math.PI / 2, Math.PI / 2); ctx.lineTo(x0, y + rr); ctx.arc(x0, y, rr, Math.PI / 2, Math.PI * 1.5); ctx.fillStyle = '#d9d3c7'; ctx.fill(); ctx.stroke();
+    for (const X of [x0, x0 + L]) { ctx.save(); ctx.translate(X, y); ctx.rotate(a); ctx.beginPath(); ctx.arc(0, 0, rr - 6, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-(rr - 6), 0); ctx.lineTo(rr - 6, 0); ctx.stroke(); ctx.restore(); }
+    const shift = (a * rr) % 90;
+    for (let k = -1; k < L / 90 + 1; k++) { const X = x0 + 20 + k * 90 + shift; if (X < x0 || X > x0 + L - 40) continue; ctx.fillStyle = '#e0b878'; ctx.fillRect(X, y - rr - 34, 40, 34); ctx.strokeRect(X, y - rr - 34, 40, 34); }
+    txt(ctx, '出口 →', x0 + L, y - rr - 54, 16, sub, 'right');
+    if (p.out !== undefined && p.dirSign) txt(ctx, p.dirSign > 0 ? '荷物は右へ ✓' : '荷物が左へ逆走 ✕', cx, y + rr + 34, 18, p.dirSign > 0 ? CSSV('--ok') : CSSV('--ng'), 'center');
+  } else if (m.dev === 'clock') {
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 4; ctx.stroke();
+    for (let k = 0; k < 12; k++) { const t = k * Math.PI / 6; ctx.beginPath(); ctx.moveTo(cx + Math.cos(t) * R * 0.86, cy + Math.sin(t) * R * 0.86); ctx.lineTo(cx + Math.cos(t) * R * 0.95, cy + Math.sin(t) * R * 0.95); ctx.lineWidth = 3; ctx.stroke(); }
+    const hand = (t, len, wid, col) => { ctx.save(); ctx.translate(cx, cy); ctx.rotate(t - Math.PI / 2); ctx.beginPath(); ctx.moveTo(-8, 0); ctx.lineTo(len, 0); ctx.lineWidth = wid; ctx.strokeStyle = col; ctx.lineCap = 'round'; ctx.stroke(); ctx.restore(); };
+    hand(p.out || 0, R * 0.5, 9, CSSV('--driven')); hand(p.th0 || 0, R * 0.8, 5, CSSV('--drive'));
+    ctx.beginPath(); ctx.arc(cx, cy, 8, 0, Math.PI * 2); ctx.fillStyle = ink; ctx.fill();
+    txt(ctx, '青＝分針（入力）', 16, 24, 15, CSSV('--drive')); txt(ctx, '赤＝時針（出力）', 16, 46, 15, CSSV('--driven'));
+  }
+  if (p.out === undefined) txt(ctx, '歯車をえらんで「動かしてみる」', w / 2, h - 18, 15, sub, 'center', 700);
+}
+function drawCrane(ctx, w, h, m, p) {
+  const ink = CSSV('--ink'), sub = CSSV('--sub'), H = m.segs[0].len;
+  const gy = h - 30, top = 46, sc = (gy - top - 40) / H, x = w * 0.58, d = p.d || 0;
+  ctx.fillStyle = '#d9d3c7'; ctx.fillRect(0, gy, w, h - gy);
+  ctx.strokeStyle = ink; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(w * 0.28, gy); ctx.lineTo(w * 0.28, top); ctx.lineTo(x + 40, top); ctx.stroke();
+  for (let yy = gy; yy > top + 10; yy -= 26) { ctx.beginPath(); ctx.moveTo(w * 0.28 - 12, yy); ctx.lineTo(w * 0.28 + 12, yy - 26); ctx.lineWidth = 1.5; ctx.stroke(); }
+  ctx.lineWidth = 3;
+  // ドラム
+  ctx.save(); ctx.translate(x, top + 14); ctx.rotate(-(p.drum || 0));
+  ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fillStyle = CSSV('--driven-bg'); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-14, 0); ctx.lineTo(14, 0); ctx.stroke(); ctx.restore();
+  const by = gy - d * sc;
+  ctx.beginPath(); ctx.moveTo(x + 14, top + 14); ctx.lineTo(x + 14, by - 40); ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = '#e0b878'; ctx.lineWidth = 3; ctx.fillRect(x - 14, by - 40, 56, 40); ctx.strokeRect(x - 14, by - 40, 56, 40);
+  txt(ctx, `${m.veh.mass}kg`, x + 14, by - 20, 15, ink, 'center', 900);
+  const goalY = gy - H * sc;
+  ctx.setLineDash([8, 6]); ctx.strokeStyle = CSSV('--ok'); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(w * 0.3, goalY); ctx.lineTo(w - 20, goalY); ctx.stroke(); ctx.setLineDash([]);
+  txt(ctx, `ゴール（${H}m）`, w - 20, goalY - 14, 15, CSSV('--ok'), 'right');
+  txt(ctx, 'ドラム', x - 22, top + 14, 14, sub, 'right');
+  if (p.stall) txt(ctx, '⚠ 重くて持ち上がらない', w / 2 + 40, gy - H * sc / 2, 20, CSSV('--ng'), 'center', 900);
+}
+function drawCourse(ctx, w, h, m, p) {
+  const c = ENG.course(m.segs), ink = CSSV('--ink'), sub = CSSV('--sub');
+  let ymin = 0, ymax = 0; c.segs.forEach(s => { ymin = Math.min(ymin, s.y); ymax = Math.max(ymax, s.y); }); ymin = Math.min(ymin, c.end.y); ymax = Math.max(ymax, c.end.y);
+  const padL = 50, padR = 40, padT = 74, padB = 40;
+  const sc = Math.min((w - padL - padR) / c.end.x, (h - padT - padB) / Math.max(0.5, ymax - ymin));
+  const X = x => padL + x * sc, Y = y => h - padB - (y - ymin) * sc;
+  // 地面
+  ctx.beginPath(); ctx.moveTo(X(0), h); ctx.lineTo(X(0), Y(0));
+  for (const s of c.segs) ctx.lineTo(X(s.x + s.len * Math.cos(s.th)), Y(s.y + s.len * Math.sin(s.th)));
+  ctx.lineTo(X(c.end.x), h); ctx.closePath(); ctx.fillStyle = '#e6dfd0'; ctx.fill();
+  ctx.beginPath(); ctx.moveTo(X(0), Y(0)); for (const s of c.segs) ctx.lineTo(X(s.x + s.len * Math.cos(s.th)), Y(s.y + s.len * Math.sin(s.th)));
+  ctx.strokeStyle = ink; ctx.lineWidth = 3; ctx.stroke();
+  // 坂の札
+  c.segs.forEach(s => {
+    if (!s.deg) return;
+    const mx = X(s.x + s.len / 2 * Math.cos(s.th)), my = Y(s.y + s.len / 2 * Math.sin(s.th));
+    txt(ctx, `${s.deg > 0 ? 'のぼり' : 'くだり'}${Math.abs(s.deg)}°`, mx, my + 26, 14, sub, 'center');
+  });
+  // 切りかえ地点
+  if (m.shift || (m.lab && S.trains.length > 1)) {
+    const q = ENG.at(c, S.shiftAt); ctx.setLineDash([6, 5]); ctx.strokeStyle = CSSV('--accent'); ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(X(q.x), Y(q.y) - 50); ctx.lineTo(X(q.x), Y(q.y) + 10); ctx.stroke(); ctx.setLineDash([]);
+    txt(ctx, '2速へ', X(q.x) + 4, Y(q.y) - 58, 14, CSSV('--accent-text'), 'center');
+  }
+  // ゴール
+  const gx = X(c.end.x), gy = Y(c.end.y);
+  ctx.strokeStyle = ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(gx - 6, gy); ctx.lineTo(gx - 6, gy - 54); ctx.stroke();
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) { ctx.fillStyle = (i + j) % 2 ? '#fff' : ink; ctx.fillRect(gx - 6 + j * 7, gy - 54 + i * 7, 7, 7); }
+  txt(ctx, 'ゴール', gx - 4, gy - 64, 14, ink, 'right');
+  txt(ctx, `${c.L}m`, gx, gy + 16, 14, sub, 'right');
+  // 車
+  const car = (d, ghost, label) => {
+    const q = ENG.at(c, Math.min(d, c.L)), px = X(q.x), py = Y(q.y), rot = -q.th, rw = 9, wa = d / m.veh.r;
+    ctx.save(); ctx.translate(px, py); ctx.rotate(rot); ctx.globalAlpha = ghost ? 0.45 : 1;
+    ctx.fillStyle = ghost ? '#9aa1ad' : CSSV('--accent'); ctx.strokeStyle = ink; ctx.lineWidth = 2.5;
+    rrect(ctx, -30, -30, 60, 18, 6); ctx.fill(); ctx.stroke();
+    rrect(ctx, -14, -42, 26, 13, 5); ctx.fillStyle = ghost ? '#c8ccd3' : '#cfe0ff'; ctx.fill(); ctx.stroke();
+    if (m.cargo && !ghost) { ctx.fillStyle = '#e0b878'; ctx.fillRect(-28, -46, 12, 16); ctx.strokeRect(-28, -46, 12, 16); }
+    for (const wx of [-18, 18]) { ctx.save(); ctx.translate(wx, -rw); ctx.rotate(wa); ctx.beginPath(); ctx.arc(0, 0, rw, 0, Math.PI * 2); ctx.fillStyle = ink; ctx.fill(); ctx.beginPath(); ctx.moveTo(-rw + 3, 0); ctx.lineTo(rw - 3, 0); ctx.moveTo(0, -rw + 3); ctx.lineTo(0, rw - 3); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore(); }
+    ctx.restore();
+    if (label) txt(ctx, label, px, py - 60, 14, ghost ? sub : CSSV('--accent-text'), 'center');
+  };
+  if (m.rival) car(p.rival || 0, true, m.rival.name);
+  car(p.d || 0, false, m.rival ? 'あなた' : '');
+  if (p.stall) txt(ctx, '⚠ 力が足りず、ここで止まった', w / 2, 66, 20, CSSV('--ng'), 'center', 900);
+}
+function rrect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+
+/* ---------- 実行 ---------- */
+function stopAnim() { if (S.anim) { cancelAnimationFrame(S.anim); S.anim = null; } const b = $('#runBtn'); if (b) b.classList.remove('running'); }
+function runNow(_, instant) {
+  const m = curM();
+  if (!direct() && !S.trains.every(ENG.complete)) return;
+  stopAnim(); $('#resultBox').innerHTML = '';
+  const sw = $('.stage-wrap'), rc = sw && sw.getBoundingClientRect();
+  if (!instant && rc && (rc.top < 60 || rc.bottom > innerHeight - 90)) sw.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'center' });
+  if (m.type === 'fixed') return runFixed(m, instant);
+  const Rs = curRs();
+  const res = ENG.run(m, Rs, S.shiftAt, true);
+  const rival = m.rival ? ENG.run(m, [m.rival.R], 0, true) : null;
+  const judged = judgeRun(m, res, rival, Rs);
+  if (instant || RM) { finishRun(m, res, rival, judged); return judged; }
+  animateRun(m, res, rival, judged);
+}
+function runFixed(m, instant) {
+  const st = train(), R = ENG.ratioOf(st), sign = ENG.sameDir(st) ? 1 : -1;
+  const out = m.unit === 'clock' ? 1 / R : m.motorRpm / R;
+  let ok = true, why = '';
+  const target = m.goal.ratio ? 1 / m.goal.ratio : m.goal.rpm;
+  const unit = m.unit === 'clock' ? '' : '回転/分';
+  if (Math.abs(R - (m.goal.ratio || m.motorRpm / m.goal.rpm)) > 1e-9) {
+    ok = false;
+    const fast = out > target;
+    why = m.unit === 'clock' ? `時針の軸が ${fmtR(R)}時間で1回転（目標は12時間）。${fast ? '速すぎる。速度伝達比をもっと大きくしよう。' : '遅すぎる。速度伝達比を小さくしよう。'}`
+      : `出力が ${fmtRpm(out)}${unit}（目標は ${m.goal.rpm}${unit}）。${fast ? '速すぎるので、速度伝達比を大きくしよう（被動を大きく・駆動を小さく）。' : '遅すぎるので、速度伝達比を小さくしよう（被動を小さく・駆動を大きく）。'}`;
+  } else if (m.goal.dir && (m.goal.dir === 'same') !== (sign > 0)) {
+    ok = false; why = '速さはぴったり。でも向きが反対。かみ合う回数を1回ふやそう（中間歯車や、2段目を使う）。';
+  }
+  const n = ENG.gearCount(st) + 0;
+  const stars = ok ? (n <= m.best ? 3 : 2) : 0;
+  let found = null;
+  if (ok) { const f = (store.found[m.id] ||= []), k = keyOf(st), isNew = !f.includes(k); if (isNew) f.push(k); found = { n: f.length, total: solutionsOf(m).length, isNew }; save(); }
+  const judged = { ok, why, stars, n, out, sign, R, found };
+  const meters = { out: m.unit === 'clock' ? `${fmtR(R)}時間` : fmtRpm(out), dir: sign > 0 ? '右回り ↻' : '左回り ↺', n };
+  if (instant || RM) { renderMeters(meters); drawStage(0, { out: 0.6 * sign, th0: 0.6 * R, dirSign: sign }); finishFixed(m, judged); return judged; }
+  const t0 = performance.now(), dur = 3000; const b = $('#runBtn'); b.disabled = true;
+  const visMotor = m.unit === 'clock' ? 2 * Math.PI * 0.6 : 2 * Math.PI * 0.75; // 見た目の回転（モーター）
+  const step = now => {
+    const t = (now - t0) / 1000, th0 = visMotor * t;
+    setGboxAngle(th0);
+    const outA = sign * th0 / R;
+    drawStage(0, m.dev === 'clock' ? { out: outA, th0 } : { out: outA, dirSign: sign });
+    renderMeters(meters);
+    if (now - t0 < dur) S.anim = requestAnimationFrame(step);
+    else { S.anim = null; b.disabled = false; finishFixed(m, judged); }
+  };
+  S.anim = requestAnimationFrame(step);
+  return judged;
+}
+function finishFixed(m, j) {
+  const res = { kind: 'fixed', ...j };
+  if (j.ok) award(m, j.stars, null);
+  S.last = res; showResult(res); renderGoal();
+}
+function judgeRun(m, res, rival, Rs) {
+  let ok = res.ok, why = '', stars = 0;
+  const R = Rs[0], need = ENG.needTorque(m), Tmax = m.motor.ts * R;
+  if (res.stall) {
+    why = m.dev === 'crane' ? `持ち上げるのに ${fmt1(res.need || need)} N·cm 要るのに、出せる力は ${fmt1(m.motor.ts * Rs[0])} N·cm。速度伝達比を大きくしよう（被動の歯車を大きく、駆動の歯車を小さく。1段で足りなければ段をふやす）。`
+      : `${fmt1(res.x)}m地点で止まった。坂をのぼるのに ${fmt1(res.need || need)} N·cm 要るのに、出せる力は ${fmt1(m.motor.ts * Rs[res.x >= S.shiftAt && Rs.length > 1 ? 1 : 0])} N·cm。${Rs.length > 1 && res.x >= S.shiftAt ? '切りかえが早すぎるか、2速の比が小さすぎる。' : '速度伝達比を大きくしよう（被動の歯車を大きく、駆動の歯車を小さく。足りなければ段をふやす）。'}`;
+  } else if (res.timeout) { why = '時間がかかりすぎた。'; ok = false; }
+  const limit = m.rival ? rival.time : m.limit;
+  if (res.ok && !m.lab) {
+    if (res.time > limit + 1e-9) {
+      ok = false;
+      const dirHint = m.shift ? 'それぞれの比と、切りかえる場所を見直そう。' : (R > m.optR ? '力は足りている。比が大きすぎて遅いので、少し小さくしてみよう（被動を一回り小さく、または駆動を一回り大きく）。' : '比が小さすぎて、坂で遅くなっている。少し大きくしてみよう（被動を一回り大きく、または駆動を一回り小さく）。');
+      why = `${m.rival ? `ライバル（${rival.time.toFixed(2)}秒）に負けた。` : `目標の${m.limit}秒をこえた。`}${dirHint}`;
+    } else stars = res.time <= m.t3 + 1e-9 ? 3 : res.time <= m.t2 + 1e-9 ? 2 : 1;
+  }
+  if (m.lab && res.ok) stars = 0;
+  let next = '';
+  if (ok && !m.lab && stars < 3) next = m.shift ? '★を増やすには：1速・2速・切りかえ場所をもう少し詰めよう。' : (R > m.optR ? '★を増やすには：比をもう少し小さくしてみよう。' : '★を増やすには：比をもう少し大きくしてみよう。');
+  const nGear = S.trains.reduce((n, st) => n + ENG.gearCount(st), 0);
+  const chal = !!(m.chal && ok && stars === 3 && !direct() && nGear <= m.chal);
+  if (chal && !store.chal[m.id]) { store.chal[m.id] = true; save(); }
+  return { ok, chal, nGear, why, stars, next, time: res.time, R, Rs: Rs.slice(), stall: !!res.stall, x: res.x, rivalTime: rival && rival.time };
+}
+function animateRun(m, res, rival, judged) {
+  const b = $('#runBtn'); b.disabled = true; b.classList.add('running');
+  const tr = res.trace, rtr = rival && rival.trace, tEnd = tr[tr.length - 1][0];
+  let simT = 0, last = performance.now(), th0 = 0;
+  const sample = (trc, t) => { let lo = 0, hi = trc.length - 1; while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (trc[mid][0] <= t) lo = mid; else hi = mid; } const a = trc[lo], c = trc[hi]; const u = c[0] > a[0] ? Math.min(1, Math.max(0, (t - a[0]) / (c[0] - a[0]))) : 0; return a.map((v, i) => v + (c[i] - v) * u); };
+  const step = now => {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now; simT = Math.min(tEnd, simT + dt * S.speed);
+    const q = sample(tr, simT), rq = rtr ? sample(rtr, simT) : null;
+    th0 += (q[3] / m.motor.n0) * 2 * Math.PI * 0.9 * dt * Math.min(S.speed, 2);
+    setGboxAngle(th0);
+    const stallNow = res.stall && simT >= tEnd - 1e-6;
+    drawStage(0, { d: q[1], rival: rq ? rq[1] : 0, drum: q[1] / m.veh.r, stall: stallNow });
+    renderMeters({ t: simT.toFixed(2), v: q[2].toFixed(2), n: Math.round(q[3]), x: q[1].toFixed(1) });
+    if (simT < tEnd) S.anim = requestAnimationFrame(step);
+    else { S.anim = null; b.disabled = false; b.classList.remove('running'); finishRun(m, res, rival, judged); }
+  };
+  S.anim = requestAnimationFrame(step);
+}
+function finishRun(m, res, rival, j) {
+  drawStage(0, { d: res.x, rival: rival ? Math.min(rival.x, ENG.course(m.segs).L) : 0, drum: res.x / m.veh.r, stall: res.stall });
+  const q = res.trace[res.trace.length - 1];
+  renderMeters({ t: res.time.toFixed(2), v: q[2].toFixed(2), n: Math.round(q[3]), x: res.x.toFixed(1) });
+  const tries = (store.tries[m.id] ||= []);
+  tries.push({ R: j.Rs[0], R2: j.Rs[1], s: m.shift ? S.shiftAt : undefined, t: res.ok ? +res.time.toFixed(3) : null, x: +res.x.toFixed(2) });
+  if (tries.length > 60) tries.splice(0, tries.length - 60);
+  if (m.lab) S.lab.lastTrace = res.trace;
+  if (j.ok && !m.lab) award(m, j.stars, res.time);
+  save();
+  S.last = { kind: 'run', ...j, trace: res.trace, rtrace: rival && rival.trace };
+  showResult(S.last); renderGraph(); if (m.chal) renderGoal();
+}
+function award(m, stars, time) {
+  const first = !store.notes.includes(m.learn);
+  store.stars[m.id] = Math.max(store.stars[m.id] || 0, stars);
+  if (time != null && (store.best[m.id] == null || time < store.best[m.id])) store.best[m.id] = time;
+  if (first) store.notes.push(m.learn);
+  S.newLearn = first;
+  save();
+}
+function showResult(r) {
+  const m = curM(), box = $('#resultBox'); if (!box) return;
+  const idx = MISSIONS.indexOf(m), nextM = MISSIONS[idx + 1];
+  if (m.lab) {
+    box.innerHTML = `<div class="result ${r.ok ? 'ok' : 'ng'}"><div class="head"><span class="big num">${r.ok ? `✓ ${r.time.toFixed(2)}秒` : '✕ ゴールできなかった'}</span><span class="sub">比 ${r.Rs.map(fmtR).join(' → ')}</span></div>${r.why ? `<p class="why">${esc(r.why)}</p>` : ''}<p class="why small sub">下のグラフに記録がたまります。「最適な比を調べる」で、比とタイムの関係を一気に調べられます。</p></div>`;
+    return;
+  }
+  let head, body = '';
+  if (r.ok) {
+    head = `<span class="big num">✓ ${r.kind === 'fixed' ? 'せいこう！' : `ゴール ${r.time.toFixed(2)}秒`}</span>${starsHTML(r.stars)}`;
+    if (r.kind === 'fixed') {
+      body += `<p class="why">歯車${r.n}個で完成。${r.n <= m.best ? 'いちばん少ない個数です。' : `もっと少ない${m.best}個でもできます（★3）。`}</p>`;
+      if (r.found) body += `<p class="why"><b>${r.found.isNew ? '新しい組み合わせ！' : 'この組み合わせは見つけ済み。'}</b> 部品箱で作れる正解は全部で${r.found.total}通り（段の順番を入れかえただけのものは同じと数える）。いま <b class="num">${r.found.n}/${r.found.total}</b> 通り見つけた。${r.found.n < r.found.total ? '歯車の組み方を変えて、別の正解もさがそう。' : '全部見つけた！'}</p>`;
+    }
+    else {
+      body += `<p class="why">速度伝達比 ${r.Rs.map(fmtR).join(' → ')}${m.rival ? `・ライバル ${r.rivalTime.toFixed(2)}秒` : ''}。${r.next ? esc(r.next) : '最高の★3です！'}</p>`;
+      if (m.chal) body += `<p class="why">${r.chal ? `<b style="color:var(--ok)">✓ チャレンジ達成：</b>${chalText(m)}（歯車${r.nGear}個）` : `<b>チャレンジ：</b>${chalText(m)}（今回は歯車${r.nGear}個${r.stars < 3 ? '・★' + r.stars : ''}）${m.chal === 2 ? '。1段でいちばん大きな比はいくつ？' : '。2段に分けて、ちょうどよい比を作れるかな？'}`}</p>`;
+    }
+    body += `<div class="learn"><b>わかったこと：${esc(LEARN[m.learn].t)}</b><br>${esc(LEARN[m.learn].b)}</div>`;
+  } else {
+    head = `<span class="big">✕ ${r.kind === 'fixed' ? 'おしい' : r.stall ? '止まった' : '目標に届かず'}</span>${r.kind === 'run' ? `<span class="sub num">${r.stall ? '' : r.time.toFixed(2) + '秒'}</span>` : ''}`;
+    body += `<p class="why">${esc(r.why)}</p>`;
+  }
+  const btns = r.ok
+    ? `${nextM ? `<a class="btn primary" href="#play/${nextM.id}">次のステージへ${ICON.next}</a>` : `<a class="btn primary" href="#note">${ICON.book}チューン手帳を見る</a>`}<button class="btn" id="retune">もっとチューンする</button>${labKey(m) ? `<button class="btn" id="toLab">${ICON.lab}このコースをラボで調べる</button>` : ''}`
+    : `<button class="btn" id="retune">組み合わせを直す</button>${m.hints && S.hintN < m.hints.length ? `<button class="btn" id="hint2">${ICON.hint}ヒントを見る</button>` : ''}`;
+  box.innerHTML = `<div class="result ${r.ok ? 'ok' : 'ng'}"><div class="head">${head}</div>${body}<div class="row">${btns}</div></div>`;
+  setRunBtn(!r.ok, r.ok ? 'もう一度走らせる' : null);
+  if (innerWidth <= 900 && !window.__noScroll) { const rc = box.getBoundingClientRect(); if (rc.bottom > innerHeight - 90 || rc.top < 60) box.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'center' }); }
+  if ($('#toLab')) $('#toLab').onclick = () => { S.lab = { ...S.lab, course: labKey(m), cargo: m.cargo || 0, batt: m.weak ? 'weak' : 'std', direct: true, R: curRs()[0] }; location.hash = '#lab'; };
+  if ($('#retune')) $('#retune').onclick = () => $('#builder').scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' });
+  if ($('#hint2')) $('#hint2').onclick = () => $('#hintBtn').click();
+}
+
+/* ---------- グラフ ---------- */
+function renderGraph() {
+  const m = curM(), card = $('#graphCard'); if (!card) return;
+  const tries = store.tries[m.id] || [];
+  const cleared = m.lab || store.stars[m.id] >= 3;
+  card.innerHTML = `<div class="row"><h2 style="margin:0">チューン記録</h2>
+    ${m.shift ? '' : cleared ? `<button class="btn" id="sweepBtn">${S.sweep ? '最適な比を表示中' : '最適な比を調べる'}</button>` : `<span class="small sub">★3を取ると「最適な比を調べる」が使える</span>`}</div>
+    <p class="small sub" style="margin-top:var(--s1)">${m.shift ? '1速の比（横）とタイム（縦）。点は今までに走らせた記録。' : '横＝速度伝達比、縦＝タイム。点は今までに走らせた記録（上の ✕ は止まった）。'}</p>
+    <canvas id="graph" width="700" height="260" aria-label="ギア比とタイムのグラフ"></canvas>
+    <div class="legend"><span><i style="background:var(--accent)"></i>走らせた記録</span><span><i style="background:var(--driven)"></i>今回</span>${S.sweep ? '<span><i style="background:var(--ok)"></i>比を少しずつ変えたときのタイム</span>' : ''}${m.limit && !m.lab ? '<span><i style="background:var(--warn)"></i>目標タイム</span>' : ''}</div>
+    ${S.last && S.last.kind === 'run' ? `<h3 style="margin-top:var(--s4)">今回の速さ（道のりごと）</h3><canvas id="vgraph" width="700" height="200" aria-label="道のりと速さのグラフ"></canvas><p class="small sub">灰色の地面＝コースの高さ。坂で速さがどう落ちたかを見よう。</p>` : ''}`;
+  if ($('#sweepBtn')) $('#sweepBtn').onclick = () => { const t0 = performance.now(); S.sweep = ENG.sweep(m); renderGraph(); toast(`調べました：いちばん速いのは比 ${fmtR(S.sweep.best[0])} あたり（${S.sweep.best[1].toFixed(2)}秒）`); };
+  drawTryGraph(m, tries); drawVGraph(m);
+}
+function drawTryGraph(m, tries) {
+  const cv = $('#graph'); if (!cv) return;
+  const dpr = Math.min(2, devicePixelRatio || 1), w = cv.clientWidth || 700, h = Math.round(Math.max(200, w * 0.42));
+  cv.width = w * dpr; cv.height = h * dpr; cv.style.height = h + 'px';
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const L = 52, Rr = 14, T = 40, B = 44, lo = 1, hi = 40;
+  const ts = tries.filter(t => t.t != null).map(t => t.t).concat(S.sweep ? S.sweep.pts.filter(p => p[1] != null).map(p => p[1]) : []);
+  const tmin = Math.max(0, Math.floor((Math.min(...ts, m.t3 || 99, 99) - 1))), tmaxRaw = Math.max(...ts, (m.limit || 10) + 2, tmin + 4);
+  const tmax = Math.min(tmaxRaw, (m.limit || 20) * 2.2, 45);
+  const X = r => L + (Math.log(r / lo) / Math.log(hi / lo)) * (w - L - Rr), Y = t => h - B - (Math.min(t, tmax) - tmin) / (tmax - tmin) * (h - T - B);
+  ctx.clearRect(0, 0, w, h);
+  ctx.strokeStyle = CSSV('--line'); ctx.lineWidth = 1;
+  [1, 2, 4, 8, 16, 32].forEach(r => { ctx.beginPath(); ctx.moveTo(X(r), T); ctx.lineTo(X(r), h - B); ctx.stroke(); txt(ctx, String(r), X(r), h - B + 14, 14, CSSV('--sub'), 'center', 400); });
+  const stepT = tmax - tmin > 20 ? 5 : 2;
+  for (let t = Math.ceil(tmin / stepT) * stepT; t <= tmax; t += stepT) { ctx.beginPath(); ctx.moveTo(L, Y(t)); ctx.lineTo(w - Rr, Y(t)); ctx.stroke(); txt(ctx, t + '秒', L - 6, Y(t), 14, CSSV('--sub'), 'right', 400); }
+  txt(ctx, '速度伝達比 →', L, h - 6, 14, CSSV('--sub'), 'left');
+  txt(ctx, '上の ✕＝止まった', w - Rr, T - 28, 14, CSSV('--ng'), 'right');
+  if (m.limit && !m.lab) { ctx.strokeStyle = CSSV('--warn'); ctx.setLineDash([6, 4]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(L, Y(m.limit)); ctx.lineTo(w - Rr, Y(m.limit)); ctx.stroke(); ctx.setLineDash([]); txt(ctx, `目標 ${m.limit}秒`, L + 6, Y(m.limit) - 10, 14, CSSV('--warn'), 'left'); }
+  if (m.rival && S.last && S.last.rivalTime) { ctx.strokeStyle = CSSV('--warn'); ctx.setLineDash([6, 4]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(L, Y(S.last.rivalTime)); ctx.lineTo(w - Rr, Y(S.last.rivalTime)); ctx.stroke(); ctx.setLineDash([]); txt(ctx, `ライバル ${S.last.rivalTime.toFixed(2)}秒`, L + 6, Y(S.last.rivalTime) - 10, 14, CSSV('--warn'), 'left'); }
+  if (S.sweep) {
+    ctx.strokeStyle = CSSV('--ok'); ctx.lineWidth = 3; ctx.beginPath(); let pen = false;
+    for (const [r, t] of S.sweep.pts) { if (t == null || t > tmax) { pen = false; continue; } if (!pen) { ctx.moveTo(X(r), Y(t)); pen = true; } else ctx.lineTo(X(r), Y(t)); }
+    ctx.stroke();
+    const b = S.sweep.best; ctx.fillStyle = CSSV('--ok'); ctx.beginPath(); ctx.arc(X(b[0]), Y(b[1]), 6, 0, Math.PI * 2); ctx.fill();
+    { const lab = `いちばん速い：比 ${fmtR(b[0])}（${b[1].toFixed(2)}秒）`; ctx.font = `700 14px ${CSSV('--f-body')}`; const tw = ctx.measureText(lab).width, lx = Math.min(Math.max(X(b[0]) + 10, L + 4), w - Rr - tw - 6), ly = Math.max(T + 12, Y(b[1]) - 44);
+      ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.fillRect(lx - 4, ly - 11, tw + 8, 22); ctx.strokeStyle = CSSV('--ok'); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(X(b[0]), Y(b[1]) - 6); ctx.lineTo(lx, ly + 11); ctx.stroke(); txt(ctx, lab, lx, ly, 14, CSSV('--ok'), 'left'); }
+    const firstOk = S.sweep.pts.find(p => p[1] != null);
+    if (firstOk) { ctx.fillStyle = 'rgba(179,54,31,.08)'; ctx.fillRect(L, T, X(firstOk[0]) - L, h - T - B); txt(ctx, '力が足りない', (L + X(firstOk[0])) / 2, h - B - 14, 14, CSSV('--ng'), 'center'); }
+  }
+  tries.forEach((t, i) => {
+    const last = i === tries.length - 1, x = X(Math.min(hi, Math.max(lo, t.R)));
+    if (t.t == null) { txt(ctx, '✕', x, T - 10, last ? 18 : 15, last ? CSSV('--driven') : CSSV('--ng'), 'center', 900); return; }
+    ctx.beginPath(); ctx.arc(x, Y(t.t), last ? 7 : 5, 0, Math.PI * 2); ctx.fillStyle = last ? CSSV('--driven') : CSSV('--accent'); ctx.globalAlpha = last ? 1 : .6; ctx.fill(); ctx.globalAlpha = 1;
+  });
+  if (!tries.length && !S.sweep) { const msg = 'まだ記録がありません。「走らせる」を押そう'; ctx.font = `700 15px ${CSSV('--f-body')}`; const tw = ctx.measureText(msg).width + 24; ctx.fillStyle = CSSV('--card'); ctx.fillRect(w / 2 - tw / 2, h - B - 44, tw, 30); txt(ctx, msg, w / 2, h - B - 29, 15, CSSV('--sub'), 'center'); }
+}
+function drawVGraph(m) {
+  const cv = $('#vgraph'); if (!cv || !S.last || !S.last.trace) return;
+  const dpr = Math.min(2, devicePixelRatio || 1), w = cv.clientWidth || 700, h = Math.round(Math.max(170, w * 0.3));
+  cv.width = w * dpr; cv.height = h * dpr; cv.style.height = h + 'px';
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const c = ENG.course(m.segs), L = 52, Rr = 14, T = 16, B = 30, tr = S.last.trace;
+  const vmax = Math.max(0.5, ...tr.map(q => q[2])) * 1.15;
+  const X = d => L + d / c.L * (w - L - Rr), Y = v => h - B - v / vmax * (h - T - B);
+  let ymin = 0, ymax = 0.01; for (let d = 0; d <= c.L; d += c.L / 100) { const y = ENG.at(c, d).y; ymin = Math.min(ymin, y); ymax = Math.max(ymax, y); }
+  ctx.beginPath(); ctx.moveTo(X(0), h - B);
+  for (let d = 0; d <= c.L + 1e-6; d += c.L / 100) ctx.lineTo(X(d), h - B - (ENG.at(c, d).y - ymin) / (ymax - ymin || 1) * (h - T - B) * 0.45);
+  ctx.lineTo(X(c.L), h - B); ctx.closePath(); ctx.fillStyle = '#ece6da'; ctx.fill();
+  ctx.strokeStyle = CSSV('--line'); ctx.lineWidth = 1;
+  for (let v = 0; v <= vmax; v += vmax > 2 ? 1 : 0.5) { ctx.beginPath(); ctx.moveTo(L, Y(v)); ctx.lineTo(w - Rr, Y(v)); ctx.stroke(); txt(ctx, v.toFixed(1), L - 6, Y(v), 14, CSSV('--sub'), 'right', 400); }
+  txt(ctx, 'm/秒', L - 6, T - 4, 14, CSSV('--sub'), 'right', 400);
+  txt(ctx, `道のり（${c.L}m）→`, L, h - 8, 14, CSSV('--sub'), 'left');
+  const line = (trc, col, dash) => { ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.setLineDash(dash || []); ctx.beginPath(); trc.forEach((q, i) => { i ? ctx.lineTo(X(q[1]), Y(q[2])) : ctx.moveTo(X(q[1]), Y(q[2])); }); ctx.stroke(); ctx.setLineDash([]); };
+  if (S.last.rtrace) line(S.last.rtrace, '#9aa1ad', [6, 4]);
+  line(tr, CSSV('--driven'));
+}
+
+/* ---------- 知らせ ---------- */
+let toastTimer = null;
+function toast(msg, undo) {
+  const t = $('#toast'); $('#toastMsg').textContent = msg; const u = $('#toastUndo');
+  u.hidden = !undo; u.onclick = () => { undo && undo(); t.classList.remove('show'); };
+  t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), undo ? 6000 : 3500);
+}
+
+/* ---------- 画面の切りかえ ---------- */
+function route() {
+  stopAnim(); closePicker(); $('#toast').classList.remove('show');
+  const h = location.hash.replace('#', '') || 'home';
+  window.scrollTo(0, 0);
+  if (h.startsWith('play/')) { S.screen = 'play'; enterPlay(h.slice(5)); }
+  else if (h === 'lab') { S.screen = 'play'; enterPlay('lab'); }
+  else if (h === 'select') { S.screen = 'select'; renderSelect(); }
+  else if (h === 'note') { S.screen = 'note'; renderNote(); }
+  else { S.screen = 'home'; renderHome(); }
+}
+addEventListener('hashchange', route);
+let rzT = null;
+addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { if (S.screen === 'play' && !S.anim) { drawGbox(); drawStage(0, S.last && S.last.kind === 'run' ? { d: S.last.x, stall: S.last.stall } : {}); renderGraph(); } }, 150); });
+route();
+
+/* 自動点検用（画面には出ない） */
+window.GTG = {
+  setTrains(trs, shiftAt) { S.trains = JSON.parse(JSON.stringify(trs)); if (shiftAt != null) S.shiftAt = shiftAt; S.ti = 0; changed(); },
+  run() { return runNow(null, true); },
+  state: () => S, store: () => store
+};
+</script>
+</body>
+</html>
