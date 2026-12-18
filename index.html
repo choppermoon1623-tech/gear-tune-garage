@@ -3,11 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ギア比チューン ガレージ</title>
-<meta name="description" content="歯車の組み合わせ（ギア比）をチューンして、坂道・荷物・時計などの目標を達成する、中学技術の歯車学習ゲーム。">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<title>ギアチューン！｜フライトパズルとギア比チューン ガレージ</title>
+<meta name="description" content="歯車を選んで猫の飛行機を飛ばそう。速さ・力・向きを試せるフライト6面、ガレージ12面、自由ラボが遊べる中学技術の歯車パズル。">
 <style>
 /* ---------- hm-app-ui トークン（紙テーマ・藍） ---------- */
 :root{
@@ -90,23 +87,6 @@ button{font:inherit;color:inherit;letter-spacing:inherit}
 .note.ng{background:var(--ng-bg);border-color:#f0c5b8;color:#7d2412}
 .note.warn{background:var(--warn-bg);border-color:#efd9a3;color:#5e3d00}
 
-/* ---------- 表紙 ---------- */
-.hero{min-height:calc(100vh - 66px);display:grid;place-items:center;padding:var(--s5) var(--s4)}
-.hero-card{max-width:680px;width:100%;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow-up);padding:var(--s6) var(--s5)}
-.hero-art{width:220px;height:130px;margin:0 auto var(--s3)}
-.hero h1{font-size:var(--fs-display);line-height:1.15;letter-spacing:.01em}
-.hero h1 .ln{display:inline-block;white-space:nowrap}
-@media (max-width:520px){.hero h1{font-size:38px}.hero h1 small{letter-spacing:.06em;font-size:var(--fs)}.hero-card{padding:var(--s5) var(--s4)}}
-.hero h1 small{display:block;font-size:var(--fs-lg);font-weight:700;color:var(--accent-text);letter-spacing:.2em;margin-bottom:var(--s2)}
-.hero p.lead{color:var(--sub);margin:var(--s4) auto var(--s5);max-width:30em}
-.hero .row{justify-content:center}
-.hero .cont{margin-top:var(--s3);font-size:var(--fs-sm);color:var(--sub)}
-@media (prefers-reduced-motion:no-preference){
-  .rise{animation:rise .5s var(--ease) both}
-  .rise.d2{animation-delay:.12s}.rise.d3{animation-delay:.24s}
-  @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-}
-
 /* ---------- ステージ一覧 ---------- */
 .chap{margin-top:var(--s5)}
 .chap h2{display:flex;align-items:baseline;gap:var(--s3);flex-wrap:wrap}
@@ -130,7 +110,7 @@ button{font:inherit;color:inherit;letter-spacing:inherit}
 @media (max-width:900px){
   .play{display:flex;flex-direction:column;align-items:stretch}
   .play-left,.play-right{display:contents}
-  #goalCard{order:1}#labCard{order:2}.stage-wrap{order:3}#resultBox{order:4}#builder{order:5}#calc{order:6}.runbar{order:7}#graphCard{order:8}
+  #goalCard{order:1}#labCard{order:2}.stage-wrap{order:3}#resultBox{order:4}#builder{order:5}#math{order:6}.runbar{order:7}#graphCard{order:8}
 }
 .goal-card .story{font-size:var(--fs-lg);font-weight:700;font-family:var(--f-head);line-height:var(--lh-head)}
 .goal-list{display:grid;grid-template-columns:auto 1fr;gap:var(--s1) var(--s3);margin-top:var(--s3);font-size:var(--fs-sm)}
@@ -261,6 +241,318 @@ dialog::backdrop{background:rgba(31,36,48,.45)}
 .toast button{background:transparent;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:var(--r-pill);min-height:36px;padding:0 var(--s3);cursor:pointer;font-weight:700}
 @media (max-width:900px){.toast{bottom:96px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* フライトと共通ナビ */
+:root{--air:#173653;--paper:#fffaf0;--f-head:"Noto Sans JP","Yu Gothic UI",sans-serif;--accent:#1265a0;--accent-dk:#0f517f;--accent-text:#1265a0;--ink:var(--air)}
+.topbar{border-bottom:2px solid var(--air);background:#fffdf5}
+.topbar:before{display:none}
+.topbar-in{max-width:1170px}
+.flight .topbar{position:relative}
+:is(.flight,.menu) .topbar-in{display:flex;justify-content:space-between;padding:0 26px;min-height:70px;font-family:var(--f-head);font-weight:900}
+.brand,.topbar nav a,.steps a,.winActions a{display:flex;align-items:center;text-decoration:none;color:var(--air);justify-content:center}
+.brand{font-size:27px;letter-spacing:-.06em;white-space:nowrap;transform:skew(-8deg);text-shadow:0 2px #ffc735;gap:6px}
+.brand svg{width:43px}
+.topbar nav{display:flex;gap:clamp(6px,2vw,28px);align-items:center}
+.topbar nav a{gap:7px;font-size:16px;position:relative;padding:8px 10px}
+.topbar nav a:hover,.topbar nav [aria-current]{color:#0766a1}
+.topbar nav [aria-current]:after{content:"";position:absolute;bottom:0;left:5px;right:5px;height:4px;background:#ffb800;border-radius:10px}
+.topbar nav svg,#sound svg,.skyGame button>svg:not(.piece svg),.trayTitle svg,.winActions svg{width:22px;height:22px;flex:none}
+#sound,.skyGame button,.winActions a{display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;background:none;border:none;padding:0;font-weight:900}
+#sound{border:2px solid var(--air);background:white;border-radius:50%;width:42px;height:42px;box-shadow:0 2px var(--air);flex:none}
+#sound:hover,.skyGame button:not(:disabled):hover,.steps a:hover,.winActions a:hover{filter:brightness(1.05);translate:0 -2px}
+#sound:active,.skyGame button:not(:disabled):active,.steps a:active{translate:0 2px}
+.skyGame{font-family:var(--f-head);font-weight:900;position:relative;isolation:isolate;overflow:hidden;line-height:1.45;min-height:calc(100svh - 72px);background:#8fdaec;display:grid;align-items:center}
+.coast{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.airWrap{width:min(1090px,92vw);margin:auto;padding:clamp(20px,4vh,56px) 0 clamp(32px,6vh,70px)}
+.missionLine,.missionName,.steps,.trayBody,.trayTitle,#parts,.trayTitle strong,.winActions{display:flex;align-items:center}
+.missionLine,.trayBody,.trayTitle,.winActions{justify-content:space-between}
+.missionName{gap:15px}
+.missionName b{color:white;letter-spacing:.07em;background:var(--air);border-radius:9px;padding:7px 14px;font:900 16px/1.4 Arial,sans-serif;transform:skew(-7deg);box-shadow:0 3px #ffffff90}
+.missionName h1{font-size:clamp(24px,2.45vw,34px);letter-spacing:.015em;text-shadow:0 3px #ffffffab}
+.steps{position:relative;gap:clamp(10px,1.55vw,22px)}
+.steps:before{content:"";position:absolute;inset:47% 5% auto;height:4px;background:var(--air);z-index:-1}
+.steps a{width:44px;aspect-ratio:1;position:relative;border-radius:50%;font:900 21px Arial,sans-serif;background:#fffdf3;border:3px solid var(--air);box-shadow:0 3px var(--air),inset 0 -4px #c1d9e2}
+.steps .got{background:#64e3b4;box-shadow:0 3px var(--air),inset 0 -4px #29b997}
+.steps .got:after{content:"★";position:absolute;right:-7px;top:-12px;color:#ffe054;font-size:20px;-webkit-text-stroke:3px var(--air);paint-order:stroke fill}
+.steps [aria-current]{scale:1.15;background:#ffd334;box-shadow:0 3px var(--air),inset 0 -4px #ff9b19,inset 0 3px #fff59f}
+.airScene{display:grid;grid-template-columns:1fr 47%;gap:3%;margin:clamp(23px,4vh,54px) 0;align-items:center}
+.hangar{display:flex;align-items:center;flex-direction:column;justify-content:center;position:relative;gap:10px}
+.speech{position:relative;display:block;text-align:center;background:#fffefa;border:3px solid var(--air);border-radius:22px;box-shadow:0 4px #17365335;font-size:clamp(16px,1.7vw,22px);padding:13px 23px;z-index:2}
+.speech:before,.speech:after{content:"";position:absolute;left:43%;top:100%;border:solid transparent;border-width:18px 6px 0 18px;border-top-color:var(--air)}
+.speech:after{margin-top:-4px;border-top-color:#fffefa}
+.speech em{font-style:normal;color:#d74620;background:linear-gradient(transparent 70%,#ffe668 70%);font-size:1.12em}
+.speech small{display:block;font-size:15px}
+.movePlane{width:94%;max-width:min(500px,58vh);transform-origin:50% 50%;pointer-events:none}
+.aircraft{width:100%;display:block;overflow:visible;filter:drop-shadow(0 7px 0 #19405a24);animation:floatPlane 3s ease-in-out infinite}
+.scarf{transform-origin:215px 110px;animation:wave .6s ease-in-out infinite alternate}
+.windmill{animation:breeze 8s linear infinite}
+.clouds{animation:drift 16s ease-in-out infinite alternate}
+@keyframes floatPlane{50%{transform:translateY(-7px) rotate(-2deg)}}
+@keyframes wave{to{transform:rotate(7deg)}}
+@keyframes breeze{to{transform:rotate(360deg)}}
+@keyframes drift{to{transform:translateX(38px)}}
+.oops .movePlane{animation:shake .45s}
+@keyframes shake{25%,75%{transform:rotate(4deg) translateY(7px)}50%{transform:rotate(-4deg)}}
+.takeoff .movePlane{animation:launch 1.2s ease-in-out forwards;z-index:4}
+@keyframes launch{20%{transform:translate(-6%,4%) rotate(4deg)}57%{transform:translate(45%,-26%) rotate(-13deg)}100%{transform:translate(285%,-121%) rotate(-18deg) scale(.55)}}
+.engine,.tray,.won{position:relative;border:3px solid var(--air);border-radius:26px}
+.engine{color:#fff;border:4px solid #102f48;background:#365b78;box-shadow:0 6px #102f48,0 12px #0a34502b,inset 0 4px #648ba1,inset 0 -5px #22435e;padding:0 15px 12px;min-width:0}
+.engine:before,.engine:after{content:"";position:absolute;width:11px;height:11px;background:linear-gradient(135deg,#a5bece 43%,#45627a 44% 55%,#a5bece 56%);border:2px solid #183956;box-shadow:0 1px #7899ac;border-radius:50%;bottom:18px}
+.engine:before{left:19px}.engine:after{right:19px}
+.engineTitle{height:53px;display:flex;justify-content:center;align-items:center;gap:14px;font-size:19px;letter-spacing:.06em;text-shadow:0 2px #163752}
+.engineTitle i{width:31px;height:14px;background:repeating-linear-gradient(-60deg,#ffcb46 0 5px,transparent 5px 9px)}
+#restart{width:44px;height:44px;position:absolute;right:9px;color:#fff}
+.gearView{background-color:#183753;background-image:linear-gradient(#ffffff0c 1px,transparent 1px),linear-gradient(90deg,#ffffff0c 1px,transparent 1px);background-size:23px 23px;box-shadow:inset 0 4px 10px #0b213b99,0 2px #7597ae;border-radius:15px;border:3px solid #102b46}
+.gearView svg{width:100%;display:block;max-height:clamp(180px,26vh,225px)}
+.socket{cursor:pointer}
+.readout{display:flex;align-items:center;justify-content:center;gap:20px;padding-top:11px;font-size:16px;color:#e6f2fb}
+.readout span+span{border-left:2px solid #96b2c6;padding-left:20px}
+.readout b{margin-left:7px;font-weight:900;font-size:20px;color:#ffe684}
+.tray,.won{background:var(--paper);box-shadow:0 6px var(--air),0 14px #193b5633,inset 0 -6px #e4d8bf,inset 0 4px white;padding:14px 26px 25px}
+.trayTitle{margin-bottom:12px;gap:20px}
+.trayTitle strong{gap:9px;font-size:21px;font-weight:900}
+.trayTitle strong svg{width:26px;height:26px;fill:#ffcc43}
+#instruct{flex:1;font-size:16px;color:#476078;font-weight:700}
+#airHint,.slotTabs button,.winActions button,.winActions a{border:2px solid var(--air);box-shadow:0 2px var(--air);background:#fff;border-radius:30px;padding:7px 16px}
+#airHint svg{fill:#ffde55}
+.trayBody{gap:clamp(16px,3vw,42px)}
+#parts{gap:14px;flex:1}
+#parts .piece{flex:1;min-width:0;gap:clamp(4px,1vw,16px);height:clamp(92px,12vh,112px);border:2.5px solid #244463;border-radius:17px;box-shadow:0 4px #274660,inset 0 -5px #dfe8ef;background:white;font-size:26px;touch-action:none;white-space:nowrap}
+.piece svg{width:47%;height:95%;max-width:94px}
+.piece span small{font-size:16px}
+#parts .piece[aria-pressed=true],.slotTabs [aria-pressed=true]{background:#fff1a9;box-shadow:0 4px #274660,inset 0 0 0 4px #ffc333}
+#parts .middle{font-size:18px;max-width:360px;touch-action:auto}
+.middle small{display:block}
+.slotTabs{display:grid;gap:6px;flex:none}
+.slotTabs button{border-radius:12px;font-size:15px}
+.dragGear{position:fixed;top:0;left:0;pointer-events:none;z-index:100}
+#launch,.winActions a{color:#173653;background:linear-gradient(#ffdf52,#ffb915);border:3px solid var(--air);box-shadow:0 5px var(--air),inset 0 5px #fff299,inset 0 -6px #ef881c;font-size:26px;border-radius:20px;height:clamp(80px,10vh,94px);width:24%;text-shadow:0 2px #ffffff77}
+#launch svg{width:34px;height:34px}
+#launch:disabled{cursor:default}
+#airHelp{margin-top:22px;padding:10px 14px;background:#fff0b5;border-radius:12px;font-weight:700}
+.won{width:min(440px,94vw);color:var(--air);text-align:center;padding:22px 24px 30px}
+.won::backdrop{background:#0b284d73;backdrop-filter:blur(4px)}
+.medal{margin:auto;color:#ffca23;width:72px;line-height:0}
+.medal svg{stroke:var(--air);stroke-width:1.4}
+.won h2{font-weight:900;font-size:30px}
+.won p,.won details{margin:14px 0;line-height:1.75;text-align:left;font-weight:700}
+.won summary{cursor:pointer;color:#146391}
+.winActions{gap:12px;margin-top:20px}
+.winActions button,.winActions a{font-size:16px;height:56px;border-radius:14px;padding:6px;flex:1}
+.winActions a{flex:1.35}
+.skyGame :focus-visible{outline:4px solid #127aec;outline-offset:4px}
+.engine :focus-visible{outline-color:white}
+@media(max-width:1020px){
+ .topbar nav{gap:2px}
+ .tray{padding:12px 16px 22px}
+ #parts{gap:9px}
+ #parts .piece{font-size:21px}
+ #parts:has(.slotTabs) .piece{flex-direction:column;gap:0;font-size:17px}
+ #parts:has(.slotTabs) svg{height:60%;width:100%}
+ .readout{gap:10px}.readout span+span{padding-left:10px}
+ .readout b{font-size:17px}
+ .missionName h1{font-size:22px}
+ .steps a{width:38px}
+}
+@media(max-width:820px){
+ :is(.flight,.menu) .topbar-in{padding:0 10px;gap:6px;min-height:59px}
+ .topbar nav a{font-size:14px;gap:4px;padding:8px 5px}
+ .brand{font-size:21px}.brand svg{width:34px}
+ .airWrap{width:95vw}
+ #launch{font-size:21px}
+ .missionName{gap:7px}.missionName b{font-size:13px;padding:6px}
+ .trayTitle{gap:12px}.trayTitle strong{font-size:17px}#instruct{font-size:14px}
+ .engine{padding:0 8px 12px}
+ .engine:before{left:8px}.engine:after{right:8px}
+ .readout{font-size:14px}
+ .speech{font-size:16px;padding:9px 12px}
+ .steps a{width:34px;font-size:18px}
+}
+@media(max-width:700px){
+ :is(.flight,.menu) .topbar-in{flex-wrap:wrap;gap:0;padding:5px 12px 0}
+ .brand{font-size:20px}#sound{height:34px;width:34px}
+ .topbar nav{width:100%;order:3;justify-content:space-between;margin-top:3px}
+ .topbar nav a{font-size:13px;padding:8px 3px;gap:3px;white-space:nowrap}
+ .topbar nav svg{width:17px;height:17px}
+ .skyGame{min-height:calc(100svh - 82px)}
+ .coast{height:65%;width:156%;left:-2%}
+ .skyGame{background:#70bc4d}
+ .airWrap{width:min(94vw,490px);padding:13px 0 24px}
+ .missionLine{flex-direction:column;gap:10px}
+ .missionName h1{font-size:19px}.missionName b{font-size:12px;padding:4px 8px}
+ .steps{gap:17px}
+ .steps a{width:30px;font-size:15px;border-width:2px;box-shadow:0 2px var(--air)}
+ .airScene{display:flex;flex-direction:column;gap:8px;margin:13px 0 14px}
+ .hangar{gap:6px;width:100%}
+ .movePlane{width:min(63vw,27svh,260px)}
+ .speech{font-size:15px;line-height:1.35;padding:7px 10px;border-width:2px;border-radius:14px}
+ .speech:before,.speech:after{border-width:11px 4px 0 10px}
+ .speech:after{margin-top:-3px}
+ .engine{width:100%;border-width:3px;border-radius:20px;padding:0 9px 8px;box-shadow:0 4px #102f48,inset 0 -4px #22435e}
+ .engineTitle{font-size:15px;height:34px}
+ .engineTitle i{height:10px}
+ .gearView svg{height:clamp(118px,17svh,156px)}
+ .gearView text{font-size:21px}
+ .gearView text[font-size="44"]{font-size:38px}
+ .readout{padding-top:5px}
+ .engine:before,.engine:after{bottom:12px;width:8px;height:8px}
+ .tray{border-radius:19px;padding:9px 11px 15px}
+ .trayTitle{gap:5px;margin-bottom:9px}
+ .trayTitle strong{display:none}#instruct{font-size:14px;color:var(--air);font-weight:900}
+ #airHint{padding:4px 9px;font-size:13px;gap:3px}
+ #airHint svg{width:17px;height:17px}
+ .trayBody{flex-direction:column;gap:13px}
+ #parts{width:100%;gap:7px}
+ #parts .piece{flex-direction:column;height:clamp(79px,11svh,103px);gap:0;border-radius:12px;font-size:16px;padding-bottom:5px;border-width:2px}
+ .piece svg{height:68%;width:100%}
+ .piece span small{font-size:13px}
+ #parts .middle{font-size:14px;margin:auto}
+ .middle small{display:inline;font-size:12px}
+ #parts:has(.slotTabs){flex-wrap:wrap}
+ .slotTabs{width:100%;display:flex}
+ .slotTabs button{flex:1;font-size:14px;padding:5px}
+ #launch{width:100%;height:53px;font-size:21px;border-radius:13px}
+ #launch svg{width:25px;height:25px}
+ .won{padding:15px 13px 22px}
+ .winActions button,.winActions a{font-size:14px}
+}
+@media(max-width:365px){
+ .topbar nav a{font-size:12px}
+ #instruct{font-size:12px}
+ #parts .middle{font-size:12px}
+ .middle small{font-size:10px}
+ .readout b{font-size:15px;margin-left:2px}
+}
+@media(max-height:740px) and (min-width:701px){
+ .airWrap{padding:16px 0 22px}
+ .airScene{margin:17px 0 21px}
+ .engineTitle{height:42px}
+ .tray{padding-top:9px;padding-bottom:17px}
+ .trayTitle{margin-bottom:8px}
+ .movePlane{max-width:52vh}
+}
+@media(prefers-reduced-motion:reduce){.takeoff .movePlane{transform:translateY(-4%) rotate(-7deg)}}
+
+
+@media(min-width:701px) and (min-height:741px) and (max-height:820px){
+ .airWrap{padding:23px 0 31px}
+ .airScene{margin:24px 0 29px}
+}
+@media(max-width:700px){
+ .airWrap{padding:10px 0 18px}
+ .movePlane{width:min(62vw,25svh,250px)}
+ .gearView svg{height:clamp(113px,16svh,155px)}
+ #parts .middle span{font-size:13px}
+ #parts .middle small{font-size:11px}
+ .airWrap:has(.slotTabs) .movePlane{width:20svh;max-width:220px}
+ .airWrap:has(.slotTabs) .airScene{margin:9px 0 12px}
+}
+@media(max-width:700px) and (max-height:799px){
+ .movePlane{width:21svh}
+ .airScene{gap:4px;margin:10px 0 11px}
+ .missionLine{gap:7px}.engineTitle{height:30px}
+ .airWrap:has(.slotTabs) .movePlane{width:15svh}
+ .tray{padding:7px 8px 12px}
+ #parts .piece{height:76px}
+ .trayTitle{margin-bottom:7px}
+ #launch{height:47px}
+ .trayBody{gap:10px}
+}
+.missionName h1{paint-order:stroke fill;-webkit-text-stroke:4px #ffffff91}
+@media(max-width:700px){.missionName h1{-webkit-text-stroke-width:2px}}
+@media(max-width:400px){#parts .middle small{display:block;line-height:1}#parts .middle svg{height:54%}}
+/* ガレージ */
+.menu,body:has(.play){background-color:#edf7fc;background-image:linear-gradient(#2483ab0b 1px,transparent 1px),linear-gradient(90deg,#2483ab0b 1px,transparent 1px)}
+.menu .wrap{max-width:1160px;padding-top:24px}
+.menu .chap h2{font-size:19px;font-weight:900}
+.menu .chap h2 .sub{font-size:14px}
+.menu .mcard,.menu .nitem,.play .card,.stage-wrap{border:2px solid #284865;box-shadow:0 4px #2948631c}
+.menu .mcard{border-radius:18px;box-shadow:0 4px #284865;min-height:130px;padding:12px 14px;position:relative}
+.menu .mcard.next,.menu .mcard:hover{background:#fff3c4}
+.menu .mcard:hover{transform:translateY(-3px)}
+.mcard .no{font-size:13px}
+.mcard .t{font-size:17px;line-height:1.45;font-weight:900;margin-block:6px}
+.mcard .foot .small{font-size:13px}
+.mgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.menu .chap{margin-top:22px}
+.mcard .token{height:30px;width:30px;margin-right:8px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font:900 16px Arial;background:#8cdeff;color:var(--ink);border:2px solid var(--ink)}
+.chap:nth-of-type(2) .token{background:#84e2bc}.chap:nth-of-type(3) .token{background:#ffd967}
+.menu .mcard .no{color:var(--ink)}
+@media(max-width:980px){.mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.mgrid{grid-template-columns:1fr}.menu .mcard{min-height:0}.menu .chap h2{gap:4px}}
+#builder{background:#fffdf6}
+#builder h2{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+#builder h2 a{font-size:14px}
+.gbox-svg{background:#eaf5fc}
+.choiceSet{display:flex;gap:9px;margin-top:8px}
+.choiceSet button{flex:1;min-width:0;padding:4px;font-size:16px;border:2px solid var(--ink);box-shadow:0 3px var(--ink);flex-direction:column;gap:0}
+.choiceSet svg{width:100%;height:54px}
+.choiceSet [aria-pressed=true]{background:#ffe896}
+.play .runbar .btn.primary{background:#ffca28;box-shadow:0 3px var(--ink),inset 0 -4px #ffa115;border:2px solid var(--ink);color:var(--ink);font-weight:900}
+.play .runbar .btn.primary:hover{background:#ffdd66}
+.play .card+.card{margin-top:0}
+.play #resultBox:empty{display:none}
+.play #math summary{cursor:pointer;font-weight:700}
+.play #math[open] summary{margin-bottom:12px}
+@media(max-width:900px){
+ .play:has(.choiceSet) .meters{display:none}
+ .play:has(.choiceSet) .stage-wrap.played .meters{display:grid}
+ .play:has(.choiceSet){gap:11px}
+ .play:has(.choiceSet) .card{padding:10px}
+}
+
+
+@media(max-width:900px){
+ .play:has(.choiceSet) .runbar{position:static;order:6;background:none;box-shadow:none;padding-block:0 4px;border:0}
+ .play:has(.choiceSet) #math{order:7}
+ .play:has(.choiceSet) #runWhy{display:none}
+ .play:has(.choiceSet) #builder{scroll-margin-top:68px}
+ .play:has(.choiceSet) .gbox-svg{height:128px}
+ .play:has(.choiceSet) .choiceSet svg{height:44px}
+}
+@media(min-width:701px) and (max-width:960px){
+ .readout b{font-size:15px;margin-left:3px}
+ #parts .middle{font-size:15px}
+ .engine:before,.engine:after{display:none}
+}
+@media(max-width:600px){
+ .topbar .btn{padding-inline:9px}
+ .topbar .ttl{font-size:15px;gap:5px}
+ .topbar-in{padding-inline:9px;gap:5px}
+ .play .card{padding:10px}
+ .goal-card .story{font-size:16px}
+ .menu .mcard .t{margin:0}
+ #mode button{padding:0 9px}
+}
+@media(max-width:359px){.topbar nav svg{width:15px;height:15px}}
+.skyGame .won[open] .medal{animation:popStar .47s ease-out}
+@keyframes popStar{0%{transform:rotate(-27deg) scale(.12)}65%{transform:rotate(12deg) scale(1.3)}}
+
+
+@media(min-width:701px){
+ .steps{padding-inline:5px}
+ .skyGame{min-height:calc(100svh - 72px)}
+}
+@media(min-width:701px) and (max-width:820px){
+ .skyGame{min-height:calc(100svh - 61px)}
+}
+@media(max-width:700px) and (max-height:714px){
+ .flight .brand{font-size:16px}
+ .flight .brand svg{width:26px}
+ .flight #sound{width:28px;height:28px}
+ .flight .topbar nav{margin-top:0}
+ .flight .topbar nav a{padding-block:4px}
+ .missionName h1{font-size:16px}
+ .missionName b{font-size:11px}
+ .airWrap{padding:6px 0 15px}
+ .airScene,.airWrap:has(.slotTabs) .airScene{margin:7px 0 9px}
+ .movePlane{width:18svh}
+ .airWrap:has(.slotTabs) .movePlane{width:12svh}
+ .gearView svg{height:105px}
+ .trayBody{gap:8px}
+ #launch{height:43px}
+ #parts .piece{height:71px}
+ .skyGame{min-height:calc(100svh - 62px)}
+}
 </style>
 </head>
 <body>
@@ -379,7 +671,7 @@ const MISSIONS = [
     motorRpm: 600, goal: { rpm: 1200 }, inv: { 10: 1, 20: 1, 30: 1, 40: 1 }, maxStages: 1, best: 2,
     hints: ['被動（回される側）の歯車が小さいほど、速く回る。', '1200 ÷ 600 ＝ 2倍の速さ。被動の歯数を、駆動の歯数の半分にしよう。'],
     learn: 'zousoku' },
-  { id: 'm2', ch: 1, type: 'fixed', dev: 'merry', title: 'ゆっくり回るメリーゴーランド',
+  { id: 'm2', ch: 1, type: 'fixed', dev: 'merry', title: 'ゆっくりメリーゴーランド',
     story: 'モーターは1分に600回転。メリーゴーランドを1分に50回転まで、ゆっくりにしたい。',
     motorRpm: 600, goal: { rpm: 50 }, inv: { 10: 2, 20: 1, 30: 1, 40: 1, 60: 1 }, maxStages: 2, best: 4,
     hints: ['600 ÷ 50 ＝ 12。速度伝達比を12にしたい。でも1段では、いちばん大きくて 60÷10＝6 まで。', '2段にすると、比はかけ算になる。12 ＝ 6×2 や 3×4 に分けてみよう。'],
@@ -491,10 +783,10 @@ const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(store)
 
 /* ---------- 歯車の絵 ---------- */
 function gearPath(z, cx = 0, cy = 0, m = 1) {
-  const r = z * m / 2, ra = r + m, rf = r - 1.25 * m, p = 2 * Math.PI / z, pts = [];
+  const r = z * m / 2, ra = r + .81 * m, rf = r - .98 * m, p = 2 * Math.PI / z, pts = [];
   for (let i = 0; i < z; i++) {
     const c = i * p;
-    pts.push([rf, c - p / 2], [rf, c - p * 0.27], [ra, c - p * 0.13], [ra, c + p * 0.13], [rf, c + p * 0.27]);
+    pts.push([rf, c - p / 2], [rf, c - p * 0.295], [ra, c - p * 0.17], [ra, c + p * 0.17], [rf, c + p * 0.295]);
   }
   return 'M' + pts.map(([rr, a]) => (cx + rr * Math.cos(a)).toFixed(2) + ' ' + (cy + rr * Math.sin(a)).toFixed(2)).join('L') + 'Z';
 }
@@ -582,73 +874,346 @@ const posToR = v => Math.round(Math.pow(40, v / 1000) * 100) / 100, rToPos = R =
 
 /* ---------- 共通の帯 ---------- */
 function topbar(html) { $('#topbar').innerHTML = html; }
-function homeBar() {
-  topbar(`<a class="ttl" href="#home" style="color:inherit;text-decoration:none">${miniGear(16, 'drive').replace('<svg', '<svg style="width:28px;height:28px"')}<span>ギア比チューン ガレージ</span></a><span class="grow"></span>
-  <a class="btn ghost" href="#note">${ICON.book}<span>チューン手帳</span></a>`);
+/* フライトパズル用の機体。機体・スカーフ・プロペラを別々に動かす */
+function aircraft(cargo) {
+ return `<svg viewBox="0 0 520 308" class="aircraft" aria-label="ゴーグルをつけた猫のパイロットと黄色い飛行機" role="img">
+ <defs>
+ <linearGradient id="sunpaint" x2="0" y2="1"><stop stop-color="#fff493"/><stop offset=".24" stop-color="#ffdc40"/><stop offset=".68" stop-color="#ffb619"/><stop offset="1" stop-color="#ed7d16"/></linearGradient>
+ <linearGradient id="metal" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".44" stop-color="#adc9dc"/><stop offset=".83" stop-color="#6785a7"/><stop offset="1" stop-color="#cce6ee"/></linearGradient>
+ <linearGradient id="gog" x2="0" y2="1"><stop stop-color="#244064"/><stop offset="1" stop-color="#40cce5"/></linearGradient>
+ </defs>
+ <g fill="url(#sunpaint)" stroke="#193652" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+ <!-- 後ろの主翼と脚 -->
+ <path d="M308 153L372 93Q382 86 414 94L380 173Z"/>
+ <path fill="#f25b36" d="M355 109L372 93Q382 86 414 94L403 117Z"/>
+ <path d="M346 208l20 43M293 210l-8 58M340 214l-54 54" stroke-width="12"/>
+ <path d="M346 208l20 43M293 210l-8 58M340 214l-54 54" stroke="#94a4b7" stroke-width="5"/>
+ ${[[370,253,22],[284,269,27],[94,203,12]].map(([x,y,r])=>`<g transform="translate(${x} ${y})"><circle r="${r}" fill="#38445a"/><circle r="${r*.51}" fill="url(#metal)" stroke-width="3"/><circle r="${r*.18}" fill="#304664" stroke="none"/></g>`).join('')}
+ <!-- 尾翼 -->
+ <path d="M77 164L32 87Q29 77 46 77L72 80Q88 81 103 104L147 164Z"/>
+ <path fill="#fc573c" d="M49 116L32 87Q29 77 46 77L72 80Q88 81 103 104L112 118Z"/>
+ <path stroke="#fff7cd" stroke-width="7" d="M59 99L88 99"/>
+ <path fill="#273e54" d="M167 143Q262 116 360 127L370 180L185 182Z"/>
+ ${cargo?'<path d="M110 149L114 107L181 112L178 161Z" fill="#cb8244"/><path d="M120 115l48 33m4-29l-50 25" stroke="#ffcf79" stroke-width="7"/>':''}
+ <!-- 赤いスカーフ -->
+ <g class="scarf" fill="#ff523c"><path d="M227 118C186 150 166 93 120 113L133 98L116 84C172 70 189 119 229 101Z"/>
+ <path fill="none" stroke="#ff9a58" stroke-width="4" d="M135 92C164 87 179 116 204 115"/></g>
+ <!-- パイロット -->
+ <path fill="#935133" d="M209 149Q206 120 239 111L284 113L302 160Z"/>
+ <path fill="#e75329" d="M217 108Q192 105 199 129Q243 146 278 127L280 105Z"/>
+ <path fill="#ffac45" d="M202 83Q203 67 210 56L210 18Q210 7 220 12L246 29Q264 24 286 31L312 13Q322 8 321 25L319 63Q345 116 279 126Q206 135 202 83Z"/>
+ <path fill="#ff837b" stroke-width="3" d="M220 47V25L238 40M295 41l17-15-1 25"/>
+ <path fill="#fff1cc" stroke="none" d="M226 102Q238 90 253 97Q262 83 270 83Q280 83 286 96Q303 87 317 98Q307 121 275 123Q239 126 226 102"/>
+ <path fill="#193652" d="M250 78v7m49-7v7" stroke-width="8"/>
+ <path fill="none" stroke-width="3.5" d="M261 98q6 9 13-1q6 9 13 0m-15-4h4l-2 3z"/>
+ <path d="M232 93l7 1m70-2l7-2" stroke="#fa8157" stroke-width="6"/>
+ <path d="M201 70L217 63L225 87L206 91" fill="#924b34"/>
+ <g transform="rotate(-7 260 52)"><path d="M203 50Q266 6 320 51L317 64Q268 37 206 68Z" fill="#ac6235"/>
+ ${[242,294].map(x=>`<g transform="translate(${x} 47)"><ellipse rx="25" ry="21" fill="url(#metal)"/><ellipse rx="18" ry="15" stroke-width="3" fill="url(#gog)"/><path d="M-12 2l9-10m0 9l5-6" stroke="#b1f8ff" stroke-width="4"/></g>`).join('')}</g>
+ <circle cx="207" cy="78" r="17" fill="#94502d"/><circle cx="207" cy="78" r="10" fill="url(#metal)" stroke-width="3"/>
+ <path fill="#93e5fc" d="M325 141Q349 128 335 91Q362 92 376 142Z"/><path stroke="#fff" d="M345 103l6 13"/>
+ <!-- 機体 -->
+ <path d="M47 162Q138 142 196 136Q268 169 327 132Q372 113 408 134Q440 185 395 222C332 254 221 229 156 206L58 182Z"/>
+ <path stroke="none" fill="#e57c19" d="M118 192Q308 235 405 196L395 219Q338 248 223 223Z"/>
+ <path d="M73 170L175 162L235 180L143 181Z" fill="#fa5033" stroke="none"/>
+ <path d="M178 143L122 177Q111 185 78 184L27 181Q10 178 23 170L112 147Z" />
+ <path d="M24 171l30-7 26 17-53-2Q15 176 24 171" fill="#f75535" stroke="none"/>
+ <path d="M223 152Q284 167 325 140" stroke="#fff6b6" stroke-width="5" fill="none"/>
+ <path d="M244 157Q249 133 265 139Q279 141 278 158Q276 173 264 171Q244 173 244 157" fill="#fff0cd" stroke-width="4"/><path d="M254 160v7m10-7v7" stroke-width="2.5"/>
+ <path fill="#fc5431" stroke="#fff5cb" stroke-width="3" d="M355 149L324 181H339L317 209L364 170H347L374 149Z"/>
+ <path d="M380 128Q401 169 374 229L394 223Q418 174 402 132Z" fill="#fa5831" stroke-width="3"/>
+ <path d="M401 125Q424 124 432 140Q451 174 426 214Q420 226 394 226Q417 169 401 125Z" fill="url(#metal)"/>
+ <path stroke-width="4" d="M416 146l6 1m-4 13h7m-7 14h8m-10 14h7"/>
+ <!-- 手前の主翼 -->
+ <path d="M303 190Q311 202 280 216L165 268Q145 276 49 265Q27 257 53 247L213 190Q249 177 303 190Z"/>
+ <path fill="#ff5637" d="M116 225L184 259L165 268Q145 276 49 265Q27 257 53 247Z"/>
+ <path d="M65 250L218 196Q244 190 272 193" fill="none" stroke="#fff9ce" stroke-width="5"/>
+ <path d="M185 244l95-40" stroke="#b76a23" stroke-width="2.8"/>
+ <!-- プロペラ -->
+ <path fill="#778fac" d="M439 164h25v18h-26Z"/>
+ <g transform="translate(460 172)"><g id="propeller">
+ ${[0,180].map(a=>`<g transform="rotate(${a})"><path fill="#374964" d="M-6 0Q-26-105-6-113Q18-122 6 0Z"/><path fill="#ffe66a" d="M-15-82Q-16-112-6-113Q8-117 10-82Z"/></g>`).join('')}</g>
+ <path d="M-5-17Q30-17 31 0Q30 16-5 17Q-15 0-5-17Z" fill="#ff5c3a"/><path stroke="#ffc78a" stroke-width="4" d="M0-8l14 3"/></g>
+ </g></svg>`;
 }
-
-/* ---------- 表紙 ---------- */
-function heroArt() {
-  const g1 = gearPath(30, 0, 0), g2 = gearPath(15, 0, 0);
-  return `<svg class="hero-art" viewBox="-40 -36 110 64" aria-hidden="true">
-    <g id="hg1"><path d="${g1}" fill="var(--drive-bg)" stroke="var(--drive)" stroke-width="1.2"/><circle r="4" fill="#fff" stroke="var(--drive)" stroke-width="1.2"/></g>
-    <g transform="translate(${22.5 * Math.cos(-0.3)} ${22.5 * Math.sin(-0.3)})"><g id="hg2"><path d="${g2}" fill="var(--driven-bg)" stroke="var(--driven)" stroke-width="1.2"/><circle r="2.6" fill="#fff" stroke="var(--driven)" stroke-width="1.2"/></g></g>
-  </svg>`;
+/* 海岸の飛行場 */
+function coast(level) {
+ const colors = [['#53c4f7','#bbf1ff','#fff5cf'],['#54d0ed','#cbfff8','#fff2ce'],['#72bafa','#fff0ca','#ffd8ac'],['#809ded','#ffd9b8','#fff3ae'],['#6f84d5','#ffc6b6','#ffd48a'],['#425fa9','#cfacf7','#ffcb8a']][level];
+ const tree = (x,y,s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-5 0v-30h10V0" fill="#826142"/><path d="M0-83Q20-68 21-31Q17-8-17-19Q-32-42 0-83" fill="#219978"/><path d="M0-83Q-6-38-19-30Q-27-55 0-83" fill="#71c85c"/></g>`;
+ return `<svg class="coast" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true">
+ <defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="${colors[0]}"/><stop offset=".53" stop-color="${colors[1]}"/><stop offset=".76" stop-color="${colors[2]}"/></linearGradient>
+ <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#38badd"/><stop offset=".73" stop-color="#5ee4db"/></linearGradient>
+ <g id="cloud"><path fill="#e2f8ff" d="M0 102Q0 70 46 72Q38 34 78 33C105-18 195-7 196 52Q243 32 252 76C288 67 302 94 291 105Z"/><path fill="#fffefa" d="M0 100Q0 69 46 72Q38 34 78 33C105-18 195-7 196 52Q243 32 252 76Q216 65 200 88Q174 56 134 78Q93 49 73 86Q30 80 0 100"/></g>
+ <g id="boat"><path d="M0 0h42l-8 7H8Z" fill="#3b86ad"/><path d="M2-4h23v-41Z" fill="white"/><path d="M28-4h12L28-34Z" fill="#ff8955"/></g>
+ <g id="wind"><path d="M-18 0L-5-169L7-169L22 0Z" fill="#fffef1"/><path d="M8-145L18 0H7L0-147" fill="#b3d9df"/><g transform="translate(0 -166)"><g class="windmill">${[0,120,240].map(a=>`<path transform="rotate(${a})" fill="#fffef5" d="M0 1L-10-42L2-113L8-112L6-18Z"/>`).join('')}</g><circle r="11" fill="#87b7cc"/><circle r="7" fill="#fff"/></g></g>
+ </defs>
+ <rect width="1600" height="900" fill="url(#sky)"/>
+ <g fill="#fff" opacity=".74">${[23,56,163,216,303,386].map((y,i)=>`<rect x="${(390*i+632)%1467}" y="${y}" width="${40+i*12}" height="4" rx="2"/>`).join('')}</g>
+ <g class="clouds">${[[-145,59,1.4],[439,70,.61],[668,182,.75],[1294,64,1.42],[1137,212,.37],[-168,310,1.4],[206,360,.78],[550,370,1.2],[940,286,1.36],[1420,307,1.42]].map(([x,y,s])=>`<use href="#cloud" transform="translate(${x} ${y}) scale(${s})"/>`).join('')}</g>
+ <g stroke="#377fae" stroke-width="4" fill="none" stroke-linecap="round"><path d="M48 244q13-4 21 6q3-14 15-16m14 33q9-1 14 6q4-11 14-12M678 140q12-4 22 7q4-13 20-15m-1 29q8-2 13 5q2-10 12-12M1492 261q18 0 23 13q9-13 25-11"/></g>
+ <path fill="#8cd6dd" d="M0 497L120 399L220 490Q285 432 328 473L352 463L437 523L630 403L757 502L871 447L914 471L982 442L1102 522L1308 400L1346 431L1456 390L1600 461V615H0Z"/>
+ <path fill="#62bed2" d="M0 427L182 552Q240 551 293 506L352 555L503 582L653 483L744 547L851 483L955 580L1226 500L1450 518L1600 411V630H0Z"/>
+ <rect y="572" width="1600" height="328" fill="url(#sea)"/>
+ <path fill="#389ba4" d="M405 596l114-35 11-19 83-26 86 24 25-13 148 69ZM984 579L1329 502L1540 581Z"/>
+ <path fill="#76cb86" d="M430 584l77-28 16-23 91-21 88 22 28-10 86 43-98-20-49 13-67-21Z"/>
+ <use href="#wind" transform="translate(589 525) scale(.55)"/><use href="#wind" transform="translate(659 535) scale(.38)"/>
+ <g stroke="#ebffff" opacity=".8" stroke-width="4" stroke-linecap="round">${Array.from({length:52},(_,i)=>`<path d="M${(67+i*491)%1580} ${584+(i*31)%226}h${10+i%9*9}"/>`).join('')}</g>
+ <use href="#boat" transform="translate(377 628) scale(.86)"/><use href="#boat" transform="translate(738 613) scale(.62)"/><use href="#boat" transform="translate(1346 653) scale(1.2)"/>
+ <path fill="#2c9985" d="M0 473Q194 488 322 631L348 659L0 685Z"/>
+ <path fill="#95d45b" d="M0 468Q163 477 274 584L96 535L0 558Z"/>
+ <g transform="translate(110 546) rotate(3)">
+ <path d="M-32 0L-18-131H18L36 0Z" fill="#fff9e7"/><path d="M-21-103L-18-131H18L22-103ZM-28-44L-24-77H26L31-44Z" fill="#f45d42"/>
+ <path d="M5-130L16 0H36L18-130Z" fill="#255982" opacity=".23"/>
+ <path d="M-15-130v-36h30v36Z" fill="#28668a"/><path d="M-11-135v-24H1v24Z" fill="#fff594"/>
+ <path d="M-25-162L0-184L24-162Z" fill="#ed5034"/><path d="M-26-130H26M-5-89H4M-6-26H4" stroke-width="8" stroke="#255784"/></g>
+ ${[[22,546,1.2],[57,546,.72],[165,562,.8],[299,641,.67],[255,622,.8],[1510,593,1.1],[1560,600,1.6],[1467,616,.7]].map(a=>tree(...a)).join('')}
+ <path fill="#268978" d="M0 543Q88 514 229 610Q260 615 349 680L0 782ZM1600 562Q1458 552 1325 698L1600 774Z"/>
+ <path fill="#67be55" d="M0 552Q97 534 189 615L357 770L0 731ZM1600 583Q1486 568 1373 701L1600 791Z"/>
+ <path fill="#94d64d" d="M0 626Q224 631 372 801L640 890Q1200 700 1600 637V900H0Z"/>
+ <path fill="#71bf48" d="M0 742Q86 698 219 771Q879 953 1600 729V900H0Z"/>
+ <path fill="#50ae57" d="M0 876Q272 751 614 862Q1270 890 1600 820V900H0Z"/>
+ ${Array.from({length:70},(_,i)=>`<g transform="translate(${i%2?1600-i*6:i*5} ${681+i*53%208}) scale(${.45+(i%6)*.12})"><path fill="#419850" d="M0 0l-12-15L0-7L8-23L7-8L21-14L12 0"/>${i%3?'':'<path stroke="#fff" stroke-linecap="round" stroke-width="7" d="M-5-21H6M0-27V-16"/><circle cy="-21" r="4" fill="#ffc227"/>'}</g>`).join('')}
+ </svg>`;
 }
-function renderHome() {
-  homeBar();
-  const done = MISSIONS.filter(m => store.stars[m.id]).length;
-  const next = MISSIONS.find(m => !store.stars[m.id]);
-  const total = MISSIONS.reduce((n, m) => n + (store.stars[m.id] || 0), 0);
-  $('#app').innerHTML = `<section class="hero"><div class="hero-card">
-    <div class="rise">${heroArt()}</div>
-    <h1 class="rise d2"><small>技術科 × 歯車シミュレーション</small><span class="ln">ギア比チューン</span><br><span class="ln">ガレージ</span></h1>
-    <p class="lead rise d3">歯車の組み合わせを変えて、速さと力をチューン（調整）。坂道・重い荷物・時計の針まで、思いどおりに動かそう。</p>
-    <div class="row rise d3">
-      <a class="btn primary big" href="#play/${next ? next.id : 'm1'}">${ICON.play}${done ? `続きから：ステージ${MISSIONS.indexOf(next || MISSIONS[0]) + 1}` : 'ステージ1から始める'}</a>
-    </div>
-    <div class="row rise d3" style="margin-top:var(--s3)">
-      <a class="btn" href="#select">${ICON.list}ステージをえらぶ</a>
-      <a class="btn" href="#lab">${ICON.lab}自由ラボ</a>
-    </div>
-    <p class="cont">${done ? `クリア ${done}/${MISSIONS.length}ステージ・星 ${total}/${MISSIONS.length * 3}・チャレンジ ${MISSIONS.filter(m => store.chal[m.id]).length}/${MISSIONS.filter(m => m.chal).length}` : '全12ステージ＋自由ラボ。進み具合はこの端末のブラウザにだけ保存されます。'}</p>
-  </div></section>`;
-  if (!RM) spinHero();
+const flights = [
+ {title:'はじめてのフライト', goal:'プロペラを <em>2倍の速さ</em> で回して！', a:16, speed:2, parts:[16,8,24],
+ hint:'青が1周すると、歯が16個ぶん進むよ。半分の歯数の赤なら何周するかな？', learn:'16歯で8歯を回すと、青が1周する間に赤は2周。小さな歯車は速く回るよ。'},
+ {title:'重い荷物を運ぼう', goal:'軸を回す力を <em>2倍</em> にして！', a:12, speed:0.5, force:true, parts:[8,12,24],
+ hint:'同じ力で歯を押しても、軸から遠いほど回す力は大きいよ。赤を青より大きくしよう。', learn:'12歯から24歯にすると、トルクは2倍、速さは半分。歯車で力と速さを交換できるよ。'},
+ {title:'くるっと方向転換', goal:'赤を青と <em>同じ向き</em> に回して！', a:16,b:16, speed:1, same:true, parts:[],
+ hint:'歯車がかみ合うたびに、回る向きは逆になるよ。2回かみ合うとどうなる？',learn:'間に歯車を1枚入れると、向きは2回反転。最初と最後の歯車は同じ向きに回るよ。'},
+ {title:'追い風にのろう', goal:'青と <em>同じ向き</em> で <em>1.5倍の速さ</em> に！',a:12, speed:1.5, same:true, parts:[12,24,8],
+ hint:'12歯で8歯を回すと速さは1.5倍。向きだけを変えるには、間にもう1枚！',learn:'中間歯車を入れても、最初と最後の歯数が同じ組み合わせなら、速さの比は変わらないよ。'},
+ {title:'夕焼けのスプリント', goal:'青と赤を選んで <em>3倍の速さ</em> に！', a:null, speed:3, parts:[8,12,16,24],
+ hint:'青の歯数を赤の3倍にしたいね。いちばん小さい赤を選んで、青を探してみよう。', learn:'24歯で8歯を回すと速さは3倍。速度伝達比は、赤の歯数÷青の歯数で 1/3 だよ。'},
+ {title:'雲の上へ！',goal:'2段つないで <em>4倍の速さ</em> に！',a:16, second:24, speed:4, parts:[8,12,16,24],
+ hint:'1段目で2倍にして、2段目でもう2倍。どちらも赤の歯数を青の半分にしよう。',learn:'1段目の赤と2段目の青は同じ軸。1段目で2倍、2段目でさらに2倍、合わせて4倍だよ。'}
+];
+store.flights ||= {};
+const airIcon = (d, fill='none')=>`<svg viewBox="0 0 24 24" fill="${fill}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const wings = airIcon('M20 4q-2-2-5 1l-3 3-8-2-2 2 7 4-4 5-3-1-1 1 6 6 1-2-1-2 5-5 4 7 2-2-2-8 4-4q2-2 0-3Z','currentColor');
+function airNav(active) {
+ topbar(`<a class="brand" href="#home"><svg viewBox="-24 -24 48 48" aria-hidden="true"><path fill="#ffc335" stroke="#193958" stroke-width="3" stroke-linejoin="round" d="${gearPath(9,0,0,3.85)}"/><circle r="8.2" fill="#fffcf2" stroke="#193958" stroke-width="3.6"/></svg><span>ギアチューン！</span></a>
+ <nav>${[['home',wings,'フライト'],['garage',ICON.list,'ガレージ'],['lab',ICON.lab,'自由ラボ'],['note',ICON.book,'手帳']].map(([id,icon,t])=>`<a href="#${id}" ${active===id?'aria-current="page"':''}>${icon}${t}</a>`).join('')}</nav>
+ <button id="sound" aria-label="効果音"></button>`);
+ const b=$('#sound');
+ function show(){ b.innerHTML=airIcon('M11 4 5 9H2v6h3l6 5Z'+(store.sound?'M15 8q4 4 0 8M18 4q8 8 0 16':'M16 9l6 6m0-6-6 6')); b.setAttribute('aria-pressed',!!store.sound); b.title=store.sound?'効果音をオフ':'効果音をオン'; }
+ show(); b.onclick=()=>{store.sound=!store.sound;save();show();tone(660);};
 }
-function spinHero() {
-  let t0 = performance.now();
-  const step = now => {
-    const g1 = $('#hg1'), g2 = $('#hg2'); if (!g1) return;
-    const th = (now - t0) / 1000 * 0.35, phi = -0.3;
-    const th2 = phi + Math.PI + Math.PI / 15 - 2 * (th - phi);
-    g1.setAttribute('transform', `rotate(${th * 180 / Math.PI})`);
-    g2.setAttribute('transform', `rotate(${th2 * 180 / Math.PI})`);
-    if (now - t0 < 2600) requestAnimationFrame(step);
-  };
-  requestAnimationFrame(step);
+let audioCtx;
+function tone(...notes){
+ if(!store.sound || !window.AudioContext) return;
+ try {
+ audioCtx ||= new AudioContext(); audioCtx.resume();
+ notes.forEach((hz,i)=>{const t=audioCtx.currentTime+i*.107, o=audioCtx.createOscillator(), g=audioCtx.createGain();
+ o.frequency.value=hz;o.type='triangle';g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.1,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+.21);o.connect(g).connect(audioCtx.destination);o.start(t);o.stop(t+.24);});
+ } catch {}
+}
+function cog(z,blue=false,idler=false){
+ const r=z/2, dark=idler?'#876024':blue?'#165398':'#a62f35', light=idler?'#ffca44':blue?'#42b6ff':'#ff6554';
+ const path=gearPath(z), c=r*.4;
+ return `<g stroke-linejoin="round"><path d="${path}" transform="translate(0 .42)" fill="${dark}" stroke="#102c49" stroke-width=".54"/>
+ <path d="${path}" fill="${light}" stroke="#112f4b" stroke-width=".28"/>
+ <path d="${path}" fill="none" transform="scale(.952)" stroke="white" opacity=".4" stroke-width=".15"/>
+ <circle r="${r*.72}" fill="${dark}" opacity=".63"/><circle cy=".14" r="${r*.65}" fill="${light}"/>
+ ${z<12?'':Array.from({length:6},(_,j)=>`<circle transform="rotate(${j*60})" cy="${-r*.51}" r="${r*.105}" fill="${dark}" stroke="#fff" stroke-opacity=".33" stroke-width=".13"/>`).join('')}
+ <circle r="${c}" fill="${dark}"/><circle r="${c*.84}" fill="#fff3d5" stroke="#244262" stroke-width=".24"/>
+ <circle cy="${-r*.78}" r=".36" fill="#fff"/></g>`;
+}
+function readyForMotion(t,i,key) {
+ if(i>0 && !t[0].b) return false;
+ return !!t[i].a && (key!=='b' || !!t[i].b);
+}
+function flightBoard(f,t,focus) {
+ const two=!!f.second, st=t.map(x=>({...x,a:x.a||16,b:x.b||16}));
+ const pics=st.map(({a,b,idler},i)=>{
+ const parts=[a,...(idler?[IDLER_Z]:[]),b], width=parts.reduce((s,v)=>s+v,0)+2;
+ const scale=Math.min((two?207:440)/width,(two?134:156)/(Math.max(...parts)+2),two?6.2:8.2);
+ let x=(two?119+262*i:250)-width*scale/2+scale, angle=0, rate=1;
+ return parts.map((z,j)=>{
+   const key=j===0?'a':j===parts.length-1?'b':'i', empty=key!=='i'&&!t[i][key];
+   if(j){angle=180+180/z-angle*parts[j-1]/z;rate*=-parts[j-1]/z;}
+   x+=z*scale/2;
+   const cx=x; x+=z*scale/2;
+   const r=(z/2+1)*scale, col=key==='a'?'#6ec8ff':key==='b'?'#ff9382':'#ffe393';
+   // 1段目の赤と2段目の青は同じ軸を共有する。
+   const speed=rate*(i?-st[0].a/st[0].b:1);
+   const rot=two?0:Math.min(92,r+14);
+   const driven=readyForMotion(t,i,key);
+   const can=key==='b'&&!f.b||key==='a'&&!f.a;
+   const id=key+i;
+   return `<g transform="translate(${cx} 103)" ${can?`class="socket" data-socket="${id}"`:''}>
+     ${empty?`<path d="${gearPath(z,0,0,scale*.95)}" fill="${col}" fill-opacity=".09" stroke="${col}" stroke-width="3" stroke-linejoin="round" stroke-dasharray="7 5"/>`:
+       `<g transform="scale(${scale})"><g data-driven="${driven?1:0}" data-speed="${speed}" data-start="${angle}" transform="rotate(${angle})">${cog(z,key==='a',key==='i')}</g></g>`}
+     <text text-anchor="middle" y="${empty?14:6}" font-size="${empty?44:Math.min(24,scale*z*.205)}" fill="${empty?col:'#192f47'}">${empty?'?':z}</text>
+     ${!two&&!empty?`<g fill="${col}" transform="translate(0 ${-rot}) scale(${rate<0?-1:1} 1)"><path d="M-23 4Q-6-5 18 3" stroke="${col}" stroke-width="3.3" fill="none"/><path d="M13-4l13 10-16 2Z"/></g>`:''}
+     ${!two?`<text y="110" fill="${col}" text-anchor="middle" font-size="17">${key==='i'?'中間':j?'プロペラ':'モーター'}</text>`:''}
+     ${can&&focus===id&&two?`<path d="M-8 -85H8L0-74Z" fill="#ffd253"/>`:''}
+   </g>`;
+ }).join('');
+ }).join('');
+ return `<svg viewBox="0 0 500 230" role="img" aria-label="${t.map(s=>'青 '+(s.a||'未選択')+(s.idler?'、中間16':'')+'、赤 '+(s.b||'未選択')).join('、')}">${pics}
+ ${two?`<g fill="#ffe291" font-size="17" text-anchor="middle"><path stroke="#89a3bb" stroke-dasharray="3 5" d="M250 14V168"/><text x="119" y="200">1段目　${t[0].b?fmtR(t[0].a/t[0].b)+'倍':'？'}</text><text x="381" y="200">2段目　${t[1].b?fmtR(t[1].a/t[1].b)+'倍':'？'}</text><text x="250" y="200">×</text></g>`:''}</svg>`;
+}
+let endFlight=()=>{};
+function fly(n) {
+ S.screen='flight';
+ const f=flights[n], two=!!f.second, pair=two||!f.a;
+ const slotNames=two?{b0:'1段目の赤',b1:'2段目の赤'}:!f.a?{a0:'青の歯車',b0:'赤の歯車'}:{b0:'赤の歯車'};
+ const start=()=>[{a:f.a,b:f.b||null,idler:false},...(two?[{a:f.second,b:null,idler:false}]:[])];
+ let t=start(), focus=Object.keys(slotNames)[0], hint=false, phase=0, win=false, raf, timer, drag;
+ const current=()=>t[+focus[1]][focus[0]];
+ const ready=()=>ENG.complete(t);
+ const factor=()=>1/ENG.ratioOf(t);
+ const done=()=>flights.every((_,i)=>store.flights[i]);
+ const next=()=>flights.findIndex((_,i)=>!store.flights[i]);
+ airNav('home');
+ $('#app').innerHTML=`<div class="skyGame">
+ ${coast(n)}
+ <div class="airWrap">
+ <div class="missionLine"><div class="missionName"><b>STAGE ${String(n+1).padStart(2,'0')}</b><h1>${f.title}</h1></div>
+ <nav class="steps" aria-label="フライトステージ">${flights.map((s,i)=>`<a href="#flight/${i+1}" title="${s.title}" aria-label="ステージ${i+1} ${s.title}${store.flights[i]?' クリア済み':''}" ${n===i?'aria-current="step"':''} class="${store.flights[i]?'got':''}">${i+1}</a>`).join('')}</nav></div>
+ <div class="airScene">
+ <div class="hangar"><div class="speech" aria-live="polite">${f.goal}</div>
+ <div class="movePlane">${aircraft(f.force)}</div></div>
+ <section class="engine">
+ <div class="engineTitle"><i></i>ギアボックス<i></i><button id="restart" aria-label="この面をやり直す" title="やり直す">${ICON.reset}</button></div>
+ <div class="gearView"></div><div class="readout" aria-live="polite"></div>
+ </section></div>
+ <section class="tray">
+ <div class="trayTitle"><strong>${airIcon('M3 8h18v12H3zM8 8V5h8v3M3 13h18M8 12v3m8-3v3')}<span>パーツボックス</span></strong>
+ <span id="instruct"></span><button id="airHint">${ICON.hint}ヒント</button></div>
+ <div class="trayBody"><div id="parts"></div><button id="launch">${ICON.play}飛ばす！</button></div>
+ <div id="airHelp" hidden></div>
+ </section></div>
+ <dialog class="won" aria-labelledby="success"></dialog>
+ </div>`;
+ const scene=$('.airScene'), prop=$('#propeller'), bubble=$('.speech'), tray=$('#parts'), launch=$('#launch'), dialog=$('.won');
+ let turning=[], last=performance.now(), shaft=0;
+ function animate(now) {
+   const delta=Math.min(.06,(now-last)/1000); last=now;
+   const step=delta*(win?360:80);
+   phase+=step;
+   turning.forEach(({e,s,a})=>e.setAttribute('transform',`rotate(${a+phase*s})`));
+   if(ready())shaft+=step*factor()*(ENG.sameDir(t)?1:-1);
+   prop.setAttribute('transform',`matrix(1 0 ${.145*Math.sin(shaft*Math.PI/180)} ${Math.cos(shaft*Math.PI/180)} 0 0)`);
+   raf=requestAnimationFrame(animate);
+ }
+ endFlight=()=>{cancelAnimationFrame(raf);clearTimeout(timer);drag?.ghost?.remove();dialog.close();};
+ function refresh() {
+   const blue=focus.startsWith('a'), idler=t[0].idler;
+   scene.classList.remove('oops');bubble.innerHTML=f.goal;
+   $('.gearView').innerHTML=flightBoard(f,t,focus);
+   turning=[...document.querySelectorAll('[data-speed]')].filter(e=>e.dataset.driven==='1').map(e=>({e,s:+e.dataset.speed,a:+e.dataset.start}));
+   shaft=0;prop.removeAttribute('transform');
+   const v=ready()?factor():0;
+   const direction = v ? (ENG.sameDir(t)?'↻ 右回り':'↺ 左回り') : '？';
+   const extra = f.force ? (v?fmtR(1/v):'？')+'倍' : direction;
+   $('.readout').innerHTML=`<span>速さ <b>${v?fmtR(v):'？'}倍</b></span><span>${f.force?'回す力':'向き'} <b>${extra}</b></span>`;
+   $('#instruct').textContent=f.b?'間に歯車を入れてみよう':pair?'入れ替える場所を選んでね':f.same?'赤と中間の歯車を選ぼう':'赤い歯車を1つ選んでね';
+   tray.innerHTML=`${pair?`<div class="slotTabs">${Object.entries(slotNames).map(([id,label])=>`<button data-focus="${id}" aria-pressed="${id===focus}">${label}</button>`).join('')}</div>`:''}
+   ${f.parts.map(z=>`<button class="piece" aria-label="${slotNames[focus]} ${z}歯" aria-pressed="${current()===z}" data-part="${z}"><svg viewBox="-14 -14 28 28" width="86" height="86" aria-hidden="true">${cog(z,blue)}</svg><span>${z}<small> 歯</small></span></button>`).join('')}
+   ${f.same?`<button class="piece middle" id="middle" aria-pressed="${idler}"><svg viewBox="-14 -14 28 28" aria-hidden="true">${cog(16,false,true)}</svg><span>中間<small>${idler?'を外す':'を入れる'}</small></span></button>`:''}`;
+   tray.querySelectorAll('[data-part]').forEach(el=>{
+     el.onclick=()=>choose(+el.dataset.part,focus);
+     el.onpointerdown=e=>{if(!win&&e.isPrimary&&e.button===0){drag={x:e.clientX,y:e.clientY};el.setPointerCapture(e.pointerId);}};
+     el.onpointermove=e=>{
+       if(!drag||!el.hasPointerCapture(e.pointerId))return;
+       if(!drag.ghost&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>9){
+         drag.ghost=el.querySelector('svg').cloneNode(true);drag.ghost.classList.add('dragGear');document.body.append(drag.ghost);
+       }
+       if(drag.ghost)drag.ghost.style.transform=`translate(${e.clientX-43}px,${e.clientY-43}px)`;
+     };
+     el.onpointercancel=()=>{drag?.ghost?.remove();drag=null;};
+     el.onpointerup=e=>{
+       if(!e.isPrimary)return;
+       if(drag?.ghost){
+         const target=document.elementFromPoint(e.clientX,e.clientY);
+         drag.ghost.remove(); el.onclick=null;
+         if(target?.closest('.engine')) choose(+el.dataset.part,two?target.closest('[data-socket]')?.dataset.socket||focus:focus);
+         else refresh();
+       }
+       drag=null;
+     };
+   });
+   if($('#middle'))$('#middle').onclick=()=>{if(!win){t[0].idler=!idler;tone(350,520);refresh();$('#middle').focus({preventScroll:true});}};
+   document.querySelectorAll('[data-focus],[data-socket]').forEach(el=>el.onclick=()=>{if(!win){focus=el.dataset.focus||el.dataset.socket;refresh();tray.querySelector('[data-focus][aria-pressed="true"]')?.focus({preventScroll:true});}});
+ }
+ function choose(z,id){
+   if(win)return;
+   t[+id[1]][id[0]]=z; focus=id;
+   if(pair&&!ready())focus=Object.keys(slotNames).find(k=>!t[+k[1]][k[0]]);
+   tone(780-z*14);refresh();
+   tray.querySelector('[data-part="'+z+'"]')?.focus({preventScroll:true});
+ }
+ function help(open){
+   hint=open;$('#airHelp').hidden=!open;$('#airHelp').textContent=f.hint;$('#airHint').setAttribute('aria-expanded',open);
+   if(open)$('#airHelp').scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'});
+ }
+ $('#airHint').onclick=()=>help(!hint);
+ function reset(){clearTimeout(timer);dialog.close();scene.classList.remove('takeoff');win=false;launch.disabled=false;t=start();focus=Object.keys(slotNames)[0];help(false);refresh();}
+ $('#restart').onclick=reset;
+ function celebrate() {
+   const all=done(), to=all?-1:n<flights.length-1?n+1:next();
+   dialog.innerHTML=`<div class="medal">${ICON.star}</div><h2 id="success">${all?'全6面クリア！':'フライト成功！'}</h2>
+   <p>${f.learn}</p>
+   <details><summary>歯数で確かめる</summary>速さは ${t.map(x=>'（'+x.a+' ÷ '+x.b+'）').join(' × ')}＝ ${fmtR(factor())}倍。回す力は ${1/factor()===1?'同じ':factor()===3?'1/3倍':factor()===1.5?'2/3倍':fmtR(1/factor())+'倍'}（摩擦による損失は無視）。かみ合いは${ENG.flips(t)}回。</details>
+   <div class="winActions"><button id="retry">${ICON.reset}もう一度</button><a href="${to<0?'#garage':'#flight/'+(to+1)}">${to<0?'ガレージへ':n===5?'残りに挑戦':'次のステージ'}${ICON.next}</a></div>`;
+   $('#retry').onclick=reset;dialog.oncancel=reset;dialog.showModal();
+ }
+ launch.onclick=()=>{
+   if(win)return;
+   let miss='';
+   if(!ready()) miss='「？」に歯車を入れてみよう！';
+   else if(Math.abs(factor()-f.speed)>1e-7) {
+     if(f.force) miss='もっと大きな赤で、力を強くしよう！';
+     else if(factor()>f.speed) miss='速すぎた！ 赤を大きくしてみよう。';
+     else if(!f.a) miss='青を大きく、赤を小さくしよう！';
+     else if(two) miss='2組とも赤を青の半分にしてみよう！';
+     else miss='もう少し速く！ 赤を小さくできる？';
+   } else if(f.same&&!ENG.sameDir(t)) miss='速さはぴったり！ あとは向きだね。';
+   if(miss){
+     tone(300,230);scene.classList.remove('oops');void scene.offsetWidth;scene.classList.add('oops');bubble.innerHTML=miss+'<small>'+f.goal+'</small>';return;
+   }
+   win=true;launch.disabled=true;store.flights[n]=true;save();$('.steps [aria-current]').classList.add('got');
+   bubble.textContent='やった！ 飛べたよ！';scene.classList.add('takeoff');tone(523,659,784,1047);
+   timer=setTimeout(celebrate,RM?0:1140);
+ };
+ refresh();if(!RM)raf=requestAnimationFrame(animate);
 }
 
 /* ---------- ステージ一覧 ---------- */
 function renderSelect() {
-  homeBar();
+  airNav(S.screen);
   const next = MISSIONS.find(m => !store.stars[m.id]);
-  $('#app').innerHTML = `<div class="wrap"><div class="row" style="justify-content:space-between"><h1>ステージをえらぶ</h1><a class="btn" href="#lab">${ICON.lab}自由ラボ</a></div>
-  <p class="sub" style="margin-top:var(--s2)">上から順に進むと、速度伝達比 → 力と速さ → チューンナップ の順に学べます。</p>
+  $('#app').innerHTML = `<div class="wrap"><div class="row" style="justify-content:space-between"><h1>ガレージ</h1><div class="seg" id="mode"><button aria-pressed="true">3択で挑戦</button><button aria-pressed="false">自分で組む</button></div></div>
+  <p class="sub" style="margin-top:var(--s2)"><span id="garageCaption">最後の歯車を3つの候補から選ぼう。</span>　クリア ${MISSIONS.filter(m=>store.stars[m.id]).length} / 12</p>
   ${CHAPTERS.map(c => `<section class="chap"><h2>第${c.n}章 ${esc(c.t)}<span class="sub">${esc(c.d)}</span></h2><div class="mgrid">
     ${MISSIONS.filter(m => m.ch === c.n).map(m => {
       const i = MISSIONS.indexOf(m) + 1, st = store.stars[m.id] || 0, b = store.best[m.id];
-      return `<a class="mcard ${next === m ? 'next' : ''}" href="#play/${m.id}" style="color:inherit;text-decoration:none">
-        <span class="no">ステージ ${i}${next === m ? '・つぎはここ' : ''}${m.chal ? (store.chal[m.id] ? '・チャレンジ✓' : '・チャレンジあり') : ''}</span><span class="t">${esc(m.title)}</span><span class="d">${esc(m.story)}</span>
-        <span class="foot">${starsHTML(st)}<span class="small sub num">${b != null && m.type === 'run' ? `ベスト ${b.toFixed(2)}秒` : m.type === 'fixed' && st ? `正解 ${(store.found[m.id] || []).length}/${solutionsOf(m).length}通り` : st ? 'クリア' : '未クリア'}</span></span></a>`;
+      return `<a class="mcard ${next === m ? 'next' : ''}" href="#easy/${m.id}" data-mid="${m.id}" style="color:inherit;text-decoration:none">
+        <span class="no"><span class="token">${i}</span>${next===m?'つぎはここ':m.chal&&store.chal[m.id]?'チャレンジ達成':m.type==='fixed'?'歯車パズル':m.rival?'ライバル対決':m.limit+'秒以内'}</span><span class="t">${esc(m.title)}</span><span class="foot">${starsHTML(st)}<span class="small sub num">${b != null && m.type === 'run' ? `ベスト ${b.toFixed(2)}秒` : m.type === 'fixed' && st ? `正解 ${(store.found[m.id] || []).length}/${solutionsOf(m).length}通り` : st ? 'クリア' : '未クリア'}</span></span></a>`;
     }).join('')}</div></section>`).join('')}
   </div>`;
+  const modes=document.querySelectorAll('#mode button');
+  function selectMode(full){
+   modes.forEach((b,i)=>b.setAttribute('aria-pressed',!!i===full));
+   document.querySelectorAll('[data-mid]').forEach(a=>a.href=(full?'#play/':'#easy/')+a.dataset.mid);
+   $('#garageCaption').textContent=full?'部品箱から歯車を選んで、自由に組もう。':'最後の歯車を3つの候補から選ぼう。';
+  }
+  modes.forEach((b,i)=>b.onclick=()=>{S.full=!!i;selectMode(S.full);});
+  selectMode(!!S.full);
 }
 
 /* ---------- 手帳 ---------- */
 function renderNote() {
-  homeBar();
+  airNav(S.screen);
   const keys = Object.keys(LEARN);
   $('#app').innerHTML = `<div class="wrap" style="max-width:860px"><h1>チューン手帳</h1>
+  <h2 style="margin-top:20px">フライト　${Object.keys(store.flights).length}/6</h2>
+  <div class="notes">${flights.map((f,i)=>`<a class="nitem" href="#flight/${i+1}" style="text-decoration:none;color:inherit"><span class="ic">${store.flights[i]?'✓':i+1}</span><div><h3>${f.title}</h3><p>${store.flights[i]?f.learn:'フライトに挑戦する'}</p></div></a>`).join('')}</div>
+  <h2 style="margin-top:24px">ガレージ</h2>
   <p class="sub" style="margin-top:var(--s2)">ステージをクリアすると、わかったことがここにたまります（${store.notes.length}/${keys.length}）。チャレンジ達成 ${MISSIONS.filter(m => store.chal[m.id]).length}/${MISSIONS.filter(m => m.chal).length}。</p>
   <div class="notes">${keys.map((k, i) => {
     const m = MISSIONS.find(x => x.learn === k), got = store.notes.includes(k);
@@ -664,27 +1229,56 @@ function renderNote() {
     <tr><th>回る向き</th><td>かみ合うたびに反対。かみ合いが偶数回ならモーターと同じ向き</td></tr>
     <tr><th>このゲームのモーター</th><td>止まっているとき力（トルク）がいちばん大きく、速く回るほど力が小さくなる（直流モーターの性質）</td></tr>
   </table></div>
-  <div class="row" style="margin-top:var(--s4)"><a class="btn" href="#select">${ICON.list}ステージをえらぶ</a></div></div>`;
+  <div class="row" style="margin-top:var(--s4)"><a class="btn" href="#garage">${ICON.list}ステージをえらぶ</a></div></div>`;
 }
 
 /* ---------- プレイ ---------- */
+// 3択では最後の被動歯車を交換。歯数・在庫・判定はガレージと共通。
+const kits={
+ m1:[[20],[10,30,40]], m2:[[10,20,10],[30,60,40]], m3:[[10],[20,15,30]],
+ m4:[[8,36,15],[40,30,12]], m5:[[10,40,10],[15,40,8]], m6:[[8],[16,24,60]],
+ m7:[[10,45,16],[15,45,10]], m8:[[10],[36,8,60]], m9:[[8,30,20],[10,15,40]],
+ m10:[[10,40,10],[30,12,8]], m11:[[10,30,12],[10,30,16]], m12:[[10],[8,60,36]]
+};
+function kitTrains(m){
+ const nums=kits[m.id][0], st=[];
+ for(let i=0;i<nums.length;i+=2)st.push({a:nums[i],b:nums[i+1]||null,idler:m.id==='m3'});
+ return m.shift?[[{a:10,b:45},{a:16,b:40}],st]:[st];
+}
+function kitPanel(m,st) {
+ const last=st[st.length-1], bound=Math.max(...kits[m.id][1])/2+1.5;
+ $('#builder').innerHTML=`<h2>3択チャレンジ<a class="btn" href="#play/${m.id}">自分で組む${ICON.next}</a></h2>
+ <svg class="gbox-svg" id="gbox" role="img" aria-label="歯車の組み合わせ"></svg>
+ <p class="small" style="margin-top:8px">${m.shift?'1速は坂用に設定済み。3mで切り替わる2速の':st.length===2?'2段目の':m.idler?'中間歯車の次の':''}<b style="color:var(--driven)">赤い歯車</b>を選ぼう。</p>
+ <div class="choiceSet">${kits[m.id][1].map(z=>`<button class="btn" data-kit="${z}" aria-pressed="${last.b===z}"><svg viewBox="-${bound} -${bound} ${2*bound} ${2*bound}" aria-hidden="true">${cog(z)}</svg>${z}歯</button>`).join('')}</div>`;
+ drawGbox();
+ document.querySelectorAll('[data-kit]').forEach(b=>b.onclick=()=>{
+    last.b=+b.dataset.kit;changed();tone(490);
+    document.querySelector('[data-kit="'+last.b+'"]').focus({preventScroll:true});
+ });
+}
+
 function initTrains(m) {
+  if(S.easy) return kitTrains(m);
   if (m.type === 'fixed') return [[{ a: null, b: null, idler: false }]];
   const base = [{ a: 20, b: 20, idler: false }];
+  if (m.id==='m9') base[0].a=10;
   if (m.shift) return [JSON.parse(JSON.stringify(base)), JSON.parse(JSON.stringify(base))];
   return [base];
 }
 function enterPlay(id) {
   const m = id === 'lab' ? null : missionById(id);
-  if (id !== 'lab' && !m) { location.hash = '#select'; return; }
-  S.mid = id; S.ti = 0; S.last = null; S.hintN = 0; S.sweep = null; stopAnim();
+  if (id !== 'lab' && !m) { location.hash = '#garage'; return; }
+  S.easy = id!=='lab'&&location.hash.startsWith('#easy/');
+  if(id!=='lab') S.full=!S.easy;
+  S.mid = id; S.ti = S.easy&&m.shift?1:0; S.last = null; S.hintN = 0; S.sweep = null; stopAnim();
   const mm = curM();
   S.trains = initTrains(mm); S.shiftAt = mm.shiftAt || 3;
   renderPlay();
 }
 function renderPlay() {
   const m = curM(), idx = MISSIONS.indexOf(m);
-  topbar(`<a class="btn ghost" href="#select" aria-label="ステージ一覧へ">${ICON.back}<span class="hide-sm">一覧</span></a>
+  topbar(`<a class="btn ghost" href="#garage" aria-label="ステージ一覧へ">${ICON.back}<span class="hide-sm">一覧</span></a>
     <div class="ttl"><span class="badge">${m.lab ? 'ラボ' : '<span class="hide-sm">ステージ </span>' + (idx + 1)}</span><span>${esc(m.title)}</span></div><span class="grow"></span>
     ${m.lab ? '' : `<button class="btn" id="hintBtn" aria-label="ヒント">${ICON.hint}<span class="hide-sm">ヒント</span></button>`}
     <button class="btn ghost" id="resetBtn" aria-label="組み合わせをはじめにもどす">${ICON.reset}<span class="hide-sm">はじめから</span></button>`);
@@ -702,7 +1296,7 @@ function renderPlay() {
     <div class="play-right">
       ${m.lab ? `<div class="card" id="labCard"></div>` : ''}
       <div class="card" id="builder"></div>
-      <div class="card calc" id="calc"></div>
+      <details class="card" id="math" ${m.lab?'open':''}><summary style="cursor:pointer;font-weight:700">計算ノート</summary><div class="calc" id="calc"></div></details>
       <div class="runbar"><button class="btn primary big" id="runBtn">${ICON.play}<span>${run ? '走らせる' : '動かしてみる'}</span></button><div class="why-disabled" id="runWhy" hidden></div></div>
     </div>
   </div></div>`;
@@ -711,9 +1305,9 @@ function renderPlay() {
   if (S.last) showResult(S.last);
   $('#runBtn').onclick = runNow;
   $('#resetBtn').onclick = () => {
-    const prev = JSON.stringify({ t: S.trains, s: S.shiftAt });
-    S.trains = initTrains(m); S.ti = 0; S.shiftAt = m.shiftAt || 3; stopAnim(); renderBuilder(); renderCalc(); drawStage(0);
-    toast('組み合わせをはじめにもどしました', () => { const p = JSON.parse(prev); S.trains = p.t; S.shiftAt = p.s; renderBuilder(); renderCalc(); drawStage(0); });
+    const prev = JSON.stringify({ t: S.trains, s: S.shiftAt, i:S.ti });
+    S.trains = initTrains(m); S.ti = S.easy&&m.shift?1:0; S.shiftAt = m.shiftAt || 3; changed();
+    toast('組み合わせをはじめにもどしました', () => { const p = JSON.parse(prev); S.trains = p.t; S.shiftAt = p.s; S.ti=p.i; changed(); });
   };
   if ($('#hintBtn')) $('#hintBtn').onclick = () => { S.hintN = Math.min(m.hints.length, S.hintN + 1); renderGoal(); $('#goalCard').scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'nearest' }); };
   document.querySelectorAll('[data-sp]').forEach(b => b.onclick = () => { S.speed = +b.dataset.sp; document.querySelectorAll('[data-sp]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
@@ -734,7 +1328,7 @@ function renderGoal() {
     if (m.chal) rows += `<dt>チャレンジ</dt><dd>${chalText(m)} ${store.chal[m.id] ? '<span style="color:var(--ok)">✓ 達成</span>' : '<span class="sub">（まだ）</span>'}</dd>`;
   }
   const hints = m.hints ? m.hints.slice(0, S.hintN) : [];
-  $('#goalCard').innerHTML = `<p class="story">${esc(m.story)}</p><dl class="goal-list">${rows}</dl>
+  $('#goalCard').innerHTML = `<p class="story">${esc(m.story)}</p><details style="margin-top:8px"><summary style="cursor:pointer;font-weight:700;color:var(--accent)">目標と部品のくわしい条件</summary><dl class="goal-list">${rows}</dl></details>
     ${hints.map((h, i) => `<div class="note warn" style="margin-top:var(--s3)"><b>ヒント${i + 1}</b>　${esc(h)}</div>`).join('')}
     ${m.hints && S.hintN && S.hintN < m.hints.length ? `<p class="small sub" style="margin-top:var(--s2)">もう一度「ヒント」を押すと、次のヒントが出ます。</p>` : ''}`;
 }
@@ -772,6 +1366,7 @@ function renderLab() {
 /* ギアボックス（組み立て） */
 function renderBuilder() {
   const m = curM(), st = train();
+  if(S.easy) return kitPanel(m,st);
   const tabs = m.shift ? `<div class="tabs seg" role="group" aria-label="編集するギア">${['1速（坂用）', '2速（直線用）'].map((t, i) => `<button data-ti="${i}" aria-pressed="${S.ti === i}">${t}　比 ${ENG.complete(S.trains[i]) ? fmtR(ENG.ratioOf(S.trains[i])) : '—'}</button>`).join('')}</div>` : '';
   const rows = st.map((s, i) => `<div class="stage-row">
       <span class="stage-no">${i + 1}段目</span>
@@ -780,7 +1375,7 @@ function renderBuilder() {
       ${slotBtn(s.b, 'driven', i)}
       <span class="stage-tail"><span class="stage-ratio num">${s.a && s.b ? '比 ' + fmtR(s.b / s.a) : '比 —'}</span>${st.length > 1 ? `<button class="icon-btn" data-del="${i}" aria-label="${i + 1}段目を外す">${ICON.trash}</button>` : ''}</span>
     </div>`).join('');
-  $('#builder').innerHTML = `<h2>ギアボックス</h2>${tabs}
+  $('#builder').innerHTML = `<h2>ギアボックス${m.lab?'':`<a class="btn" href="#easy/${m.id}">3択で挑戦${ICON.next}</a>`}</h2>${tabs}
     <svg class="gbox-svg" id="gbox" role="img" aria-label="歯車の組み合わせの図"></svg>
     <div class="gbox-legend"><span><i class="sw" style="background:var(--drive-bg);border-color:var(--drive)"></i>駆動（回す側）</span><span><i class="sw" style="background:var(--driven-bg);border-color:var(--driven)"></i>被動（回される側）</span>${m.idler ? '<span><i class="sw" style="background:var(--idler-bg);border-color:var(--idler)"></i>中間歯車</span>' : ''}<span>同じ軸の2枚は一緒に回る（2段歯車）</span></div>
     ${rows}
@@ -796,7 +1391,7 @@ function renderBuilder() {
   document.querySelectorAll('[data-idler]').forEach(b => b.onclick = () => { const s = train()[+b.dataset.idler]; s.idler = !s.idler; changed(); });
   document.querySelectorAll('[data-ti]').forEach(b => b.onclick = () => { S.ti = +b.dataset.ti; renderBuilder(); });
   if ($('#addStage')) $('#addStage').onclick = () => { train().push({ a: null, b: null, idler: false }); changed(); openPicker(train().length - 1, 'a'); };
-  if ($('#shiftAt')) $('#shiftAt').oninput = e => { S.shiftAt = +e.target.value; $('#shiftV').textContent = fmt1(S.shiftAt); renderCalc(); drawStage(0); };
+  if ($('#shiftAt')) $('#shiftAt').oninput = e => { stopAnim(); S.last=null; $('#resultBox').innerHTML=''; S.shiftAt = +e.target.value; $('#shiftV').textContent = fmt1(S.shiftAt); setRunBtn(true); renderMeters(); renderCalc(); drawStage(0); };
 }
 function slotBtn(z, role, i) {
   const key = role === 'drive' ? 'a' : 'b', lbl = role === 'drive' ? '駆動' : '被動';
@@ -808,7 +1403,7 @@ function setRunBtn(primary, label) {
   rb.classList.toggle('primary', primary);
   $('#runBtn span').textContent = label || (m.type === 'run' ? (m.dev === 'crane' ? '持ち上げる' : '走らせる') : '動かしてみる');
 }
-function changed() { S.last = null; stopAnim(); setRunBtn(true); renderBuilder(); renderCalc(); drawStage(0); $('#resultBox').innerHTML = ''; }
+function changed() { S.last = null; $('.stage-wrap').classList.remove('played'); renderMeters(); stopAnim(); setRunBtn(true); renderBuilder(); renderCalc(); drawStage(0); $('#resultBox').innerHTML = ''; }
 
 let pick = null;
 function openPicker(i, key) {
@@ -849,10 +1444,10 @@ function drawGbox() {
   const lastS = lay.shafts[lay.shafts.length - 1], s0 = lay.shafts[0];
   const lbl = (x, y, t, anchor = 'middle', col = 'var(--sub)', wgt = 700, size = fs) => `<text x="${PX(x).toFixed(1)}" y="${PY(y).toFixed(1)}" text-anchor="${anchor}" dominant-baseline="middle" font-size="${size}" font-weight="${wgt}" fill="${col}" style="paint-order:stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">${t}</text>`;
   svg.innerHTML = `<g transform="translate(${ox.toFixed(2)} ${oy.toFixed(2)}) scale(${sc.toFixed(4)})">` + order.map(i => {
-    const g = lay.gears[i], [scol, f] = ROLE_COL[g.ok ? g.role : 'none'];
-    return `<g transform="translate(${g.x.toFixed(2)} ${g.y.toFixed(2)})"><g data-g="${i}"><path d="${gearPath(g.z)}" fill="${f}" stroke="${scol}" stroke-width="${sw.toFixed(2)}" ${g.ok ? '' : `stroke-dasharray="${(sw * 3).toFixed(2)} ${(sw * 2).toFixed(2)}"`} fill-opacity="${g.ok ? .94 : .5}"/><line x1="0" y1="0" x2="${g.z / 2 - 2}" y2="0" stroke="${scol}" stroke-width="${sw.toFixed(2)}" opacity=".7"/></g>
+    const g = lay.gears[i], [scol, f] = ROLE_COL[g.role];
+    return `<g transform="translate(${g.x.toFixed(2)} ${g.y.toFixed(2)})"><g data-g="${i}"><path d="${gearPath(g.z)}" fill="${f}" stroke="${scol}" stroke-width="${sw.toFixed(2)}" ${g.role !== 'none' ? '' : `stroke-dasharray="${(sw * 3).toFixed(2)} ${(sw * 2).toFixed(2)}"`} fill-opacity="${g.role !== 'none' ? .94 : .5}"/><line x1="0" y1="0" x2="${g.z / 2 - 2}" y2="0" stroke="${scol}" stroke-width="${sw.toFixed(2)}" opacity=".7"/></g>
       <circle r="${Math.max(1.6, g.z / 10)}" fill="#fff" stroke="${scol}" stroke-width="${sw.toFixed(2)}"/></g>`;
-  }).join('') + '</g>' + lay.gears.map(g => g.ok ? lbl(g.x, g.y - (g.z / 2 - 1.6) + 9 * k, g.z, 'middle', 'var(--ink)', 900) : '').join('') + lbl(s0.x, y0 + 11 * k, m.unit === 'clock' ? '分針の軸' : 'モーター') + lbl(lastS.x, y1 - 11 * k, '出力 → ' + dev);
+  }).join('') + '</g>' + lay.gears.map(g => g.role !== 'none' ? lbl(g.x, g.y - (g.z / 2 - 1.6) + 9 * k, g.z, 'middle', 'var(--ink)', 900) : lbl(g.x,g.y,'？','middle','var(--driven)',900,22)).join('') + lbl(s0.x, y0 + 11 * k, m.unit === 'clock' ? '分針の軸' : 'モーター') + lbl(lastS.x, y1 - 11 * k, '出力 → ' + dev);
   GB = { lay, st, th0: 0 };
   setGboxAngle(0);
 }
@@ -896,7 +1491,7 @@ function renderCalc() {
 }
 function updateRunBtn(ok) {
   const b = $('#runBtn'), w = $('#runWhy'); if (!b) return;
-  b.disabled = !ok; w.hidden = ok; if (!ok) w.textContent = 'すべての歯車（駆動と被動）をえらぶと動かせます。';
+  b.disabled = !ok; w.hidden = ok; if (!ok) w.textContent = S.easy?'赤い歯車を1つ選ぼう。':'すべての歯車（駆動と被動）をえらぶと動かせます。';
 }
 
 /* 計器 */
@@ -927,7 +1522,15 @@ function drawStage(_, p = {}) {
   const cv = $('#stage'); if (!cv) return;
   const m = curM(), { ctx, w, h } = fitCanvas(cv);
   ctx.clearRect(0, 0, w, h);
-  ctx.fillStyle = CSSV('--soft'); ctx.fillRect(0, 0, w, h);
+  const sky=ctx.createLinearGradient(0,0,0,h);
+  sky.addColorStop(0,'#a7e5ff');sky.addColorStop(1,'#fffcdd');
+  ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+  ctx.fillStyle='#ffffffc7';
+  for(const [x,y] of [[.16,.38],[.77,.28],[.44,.22]]) {
+    ctx.beginPath();
+    for(const [dx,r] of [[-24,17],[20,20],[0,26]]){ctx.moveTo(x*w+dx+r,y*h-r);ctx.arc(x*w+dx,y*h-r,r,0,Math.PI*2);}
+    ctx.fill();
+  }
   if (m.type === 'fixed') drawDevice(ctx, w, h, m, p);
   else if (m.dev === 'crane') drawCrane(ctx, w, h, m, p);
   else drawCourse(ctx, w, h, m, p);
@@ -941,7 +1544,7 @@ function drawDevice(ctx, w, h, m, p) {
   if (m.dev === 'fan') {
     ctx.fillStyle = '#cfc8bb'; ctx.fillRect(cx - 8, cy, 16, h - cy - 10); ctx.fillRect(cx - 60, h - 22, 120, 12);
     ctx.save(); ctx.translate(cx, cy); ctx.rotate(a);
-    for (let k = 0; k < 3; k++) { ctx.rotate(Math.PI * 2 / 3); ctx.beginPath(); ctx.ellipse(R * 0.48, 0, R * 0.46, R * 0.17, 0.25, 0, Math.PI * 2); ctx.fillStyle = CSSV('--accent-bg'); ctx.fill(); ctx.stroke(); }
+    for (let k = 0; k < 3; k++) { ctx.rotate(Math.PI * 2 / 3); ctx.beginPath(); ctx.ellipse(R * 0.48, 0, R * 0.46, R * 0.17, 0.25, 0, Math.PI * 2); ctx.fillStyle = '#ffca41'; ctx.fill(); ctx.stroke(); }
     ctx.restore();
     ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.strokeStyle = sub; ctx.lineWidth = 2; ctx.stroke();
     ctx.beginPath(); ctx.arc(cx, cy, 12, 0, Math.PI * 2); ctx.fillStyle = ink; ctx.fill();
@@ -969,7 +1572,7 @@ function drawDevice(ctx, w, h, m, p) {
     ctx.beginPath(); ctx.arc(cx, cy, 8, 0, Math.PI * 2); ctx.fillStyle = ink; ctx.fill();
     txt(ctx, '青＝分針（入力）', 16, 24, 15, CSSV('--drive')); txt(ctx, '赤＝時針（出力）', 16, 46, 15, CSSV('--driven'));
   }
-  if (p.out === undefined) txt(ctx, '歯車をえらんで「動かしてみる」', w / 2, h - 18, 15, sub, 'center', 700);
+
 }
 function drawCrane(ctx, w, h, m, p) {
   const ink = CSSV('--ink'), sub = CSSV('--sub'), H = m.segs[0].len;
@@ -1002,7 +1605,7 @@ function drawCourse(ctx, w, h, m, p) {
   // 地面
   ctx.beginPath(); ctx.moveTo(X(0), h); ctx.lineTo(X(0), Y(0));
   for (const s of c.segs) ctx.lineTo(X(s.x + s.len * Math.cos(s.th)), Y(s.y + s.len * Math.sin(s.th)));
-  ctx.lineTo(X(c.end.x), h); ctx.closePath(); ctx.fillStyle = '#e6dfd0'; ctx.fill();
+  ctx.lineTo(X(c.end.x), h); ctx.closePath(); ctx.fillStyle = '#bbdf80'; ctx.fill();
   ctx.beginPath(); ctx.moveTo(X(0), Y(0)); for (const s of c.segs) ctx.lineTo(X(s.x + s.len * Math.cos(s.th)), Y(s.y + s.len * Math.sin(s.th)));
   ctx.strokeStyle = ink; ctx.lineWidth = 3; ctx.stroke();
   // 坂の札
@@ -1027,7 +1630,7 @@ function drawCourse(ctx, w, h, m, p) {
   const car = (d, ghost, label) => {
     const q = ENG.at(c, Math.min(d, c.L)), px = X(q.x), py = Y(q.y), rot = -q.th, rw = 9, wa = d / m.veh.r;
     ctx.save(); ctx.translate(px, py); ctx.rotate(rot); ctx.globalAlpha = ghost ? 0.45 : 1;
-    ctx.fillStyle = ghost ? '#9aa1ad' : CSSV('--accent'); ctx.strokeStyle = ink; ctx.lineWidth = 2.5;
+    ctx.fillStyle = ghost ? '#9aa1ad' : '#ffc12d'; ctx.strokeStyle = ink; ctx.lineWidth = 2.5;
     rrect(ctx, -30, -30, 60, 18, 6); ctx.fill(); ctx.stroke();
     rrect(ctx, -14, -42, 26, 13, 5); ctx.fillStyle = ghost ? '#c8ccd3' : '#cfe0ff'; ctx.fill(); ctx.stroke();
     if (m.cargo && !ghost) { ctx.fillStyle = '#e0b878'; ctx.fillRect(-28, -46, 12, 16); ctx.strokeRect(-28, -46, 12, 16); }
@@ -1046,7 +1649,7 @@ function stopAnim() { if (S.anim) { cancelAnimationFrame(S.anim); S.anim = null;
 function runNow(_, instant) {
   const m = curM();
   if (!direct() && !S.trains.every(ENG.complete)) return;
-  stopAnim(); $('#resultBox').innerHTML = '';
+  stopAnim(); $('.stage-wrap').classList.add('played'); $('#resultBox').innerHTML = '';
   const sw = $('.stage-wrap'), rc = sw && sw.getBoundingClientRect();
   if (!instant && rc && (rc.top < 60 || rc.bottom > innerHeight - 90)) sw.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'center' });
   if (m.type === 'fixed') return runFixed(m, instant);
@@ -1166,12 +1769,13 @@ function showResult(r) {
     box.innerHTML = `<div class="result ${r.ok ? 'ok' : 'ng'}"><div class="head"><span class="big num">${r.ok ? `✓ ${r.time.toFixed(2)}秒` : '✕ ゴールできなかった'}</span><span class="sub">比 ${r.Rs.map(fmtR).join(' → ')}</span></div>${r.why ? `<p class="why">${esc(r.why)}</p>` : ''}<p class="why small sub">下のグラフに記録がたまります。「最適な比を調べる」で、比とタイムの関係を一気に調べられます。</p></div>`;
     return;
   }
+  tone(...(r.ok?[523,659,784]:[310,255]));
   let head, body = '';
   if (r.ok) {
     head = `<span class="big num">✓ ${r.kind === 'fixed' ? 'せいこう！' : `ゴール ${r.time.toFixed(2)}秒`}</span>${starsHTML(r.stars)}`;
     if (r.kind === 'fixed') {
       body += `<p class="why">歯車${r.n}個で完成。${r.n <= m.best ? 'いちばん少ない個数です。' : `もっと少ない${m.best}個でもできます（★3）。`}</p>`;
-      if (r.found) body += `<p class="why"><b>${r.found.isNew ? '新しい組み合わせ！' : 'この組み合わせは見つけ済み。'}</b> 部品箱で作れる正解は全部で${r.found.total}通り（段の順番を入れかえただけのものは同じと数える）。いま <b class="num">${r.found.n}/${r.found.total}</b> 通り見つけた。${r.found.n < r.found.total ? '歯車の組み方を変えて、別の正解もさがそう。' : '全部見つけた！'}</p>`;
+      if (r.found && !S.easy) body += `<p class="why"><b>${r.found.isNew ? '新しい組み合わせ！' : 'この組み合わせは見つけ済み。'}</b> 部品箱で作れる正解は全部で${r.found.total}通り（段の順番を入れかえただけのものは同じと数える）。いま <b class="num">${r.found.n}/${r.found.total}</b> 通り見つけた。${r.found.n < r.found.total ? '歯車の組み方を変えて、別の正解もさがそう。' : '全部見つけた！'}</p>`;
     }
     else {
       body += `<p class="why">速度伝達比 ${r.Rs.map(fmtR).join(' → ')}${m.rival ? `・ライバル ${r.rivalTime.toFixed(2)}秒` : ''}。${r.next ? esc(r.next) : '最高の★3です！'}</p>`;
@@ -1182,12 +1786,13 @@ function showResult(r) {
     head = `<span class="big">✕ ${r.kind === 'fixed' ? 'おしい' : r.stall ? '止まった' : '目標に届かず'}</span>${r.kind === 'run' ? `<span class="sub num">${r.stall ? '' : r.time.toFixed(2) + '秒'}</span>` : ''}`;
     body += `<p class="why">${esc(r.why)}</p>`;
   }
+  if(S.easy && r.ok) body+='<p class="why">次は「自分で組む」で、ほかの組み合わせも試せるよ。</p>';
   const btns = r.ok
-    ? `${nextM ? `<a class="btn primary" href="#play/${nextM.id}">次のステージへ${ICON.next}</a>` : `<a class="btn primary" href="#note">${ICON.book}チューン手帳を見る</a>`}<button class="btn" id="retune">もっとチューンする</button>${labKey(m) ? `<button class="btn" id="toLab">${ICON.lab}このコースをラボで調べる</button>` : ''}`
+    ? `${nextM ? `<a class="btn primary" href="#${S.easy?'easy':'play'}/${nextM.id}">次のステージへ${ICON.next}</a>` : `<a class="btn primary" href="#note">${ICON.book}チューン手帳を見る</a>`}<button class="btn" id="retune">${S.easy?'選び直す':'もっとチューンする'}</button>${labKey(m) ? `<button class="btn" id="toLab">${ICON.lab}このコースをラボで調べる</button>` : ''}`
     : `<button class="btn" id="retune">組み合わせを直す</button>${m.hints && S.hintN < m.hints.length ? `<button class="btn" id="hint2">${ICON.hint}ヒントを見る</button>` : ''}`;
   box.innerHTML = `<div class="result ${r.ok ? 'ok' : 'ng'}"><div class="head">${head}</div>${body}<div class="row">${btns}</div></div>`;
-  setRunBtn(!r.ok, r.ok ? 'もう一度走らせる' : null);
-  if (innerWidth <= 900 && !window.__noScroll) { const rc = box.getBoundingClientRect(); if (rc.bottom > innerHeight - 90 || rc.top < 60) box.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'center' }); }
+  setRunBtn(!r.ok, r.ok ? 'もう一度試す' : null);
+  if (!window.__noScroll) { const rc = box.getBoundingClientRect(); if (rc.bottom > innerHeight - 90 || rc.top < 60) box.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'center' }); }
   if ($('#toLab')) $('#toLab').onclick = () => { S.lab = { ...S.lab, course: labKey(m), cargo: m.cargo || 0, batt: m.weak ? 'weak' : 'std', direct: true, R: curRs()[0] }; location.hash = '#lab'; };
   if ($('#retune')) $('#retune').onclick = () => $('#builder').scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' });
   if ($('#hint2')) $('#hint2').onclick = () => $('#hintBtn').click();
@@ -1197,6 +1802,8 @@ function showResult(r) {
 function renderGraph() {
   const m = curM(), card = $('#graphCard'); if (!card) return;
   const tries = store.tries[m.id] || [];
+  card.hidden=!m.lab && !tries.length && !store.stars[m.id];
+  if(card.hidden)return;
   const cleared = m.lab || store.stars[m.id] >= 3;
   card.innerHTML = `<div class="row"><h2 style="margin:0">チューン記録</h2>
     ${m.shift ? '' : cleared ? `<button class="btn" id="sweepBtn">${S.sweep ? '最適な比を表示中' : '最適な比を調べる'}</button>` : `<span class="small sub">★3を取ると「最適な比を調べる」が使える</span>`}</div>
@@ -1275,13 +1882,19 @@ function toast(msg, undo) {
 /* ---------- 画面の切りかえ ---------- */
 function route() {
   stopAnim(); closePicker(); $('#toast').classList.remove('show');
+  endFlight(); endFlight=()=>{};
   const h = location.hash.replace('#', '') || 'home';
+  document.body.className=h==='garage'||h==='note'?'menu':(h.startsWith('play/')||h.startsWith('easy/'))||h==='lab'?'':'flight';
   window.scrollTo(0, 0);
-  if (h.startsWith('play/')) { S.screen = 'play'; enterPlay(h.slice(5)); }
+  if (h.startsWith('play/')||h.startsWith('easy/')) { S.screen = 'play'; enterPlay(h.slice(5)); }
   else if (h === 'lab') { S.screen = 'play'; enterPlay('lab'); }
-  else if (h === 'select') { S.screen = 'select'; renderSelect(); }
+  else if (h === 'garage') { S.screen = 'garage'; renderSelect(); }
   else if (h === 'note') { S.screen = 'note'; renderNote(); }
-  else { S.screen = 'home'; renderHome(); }
+  else {
+    const match=/^flight\/([1-6])$/.exec(h);
+    const next=flights.findIndex((_,i)=>!store.flights[i]);
+    fly(match?Number(match[1])-1:Math.max(0,next));
+  }
 }
 addEventListener('hashchange', route);
 let rzT = null;
